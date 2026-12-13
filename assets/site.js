@@ -1,6 +1,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// still: the visitor's system asks for less motion, or they pressed Pause (kept for the next pages, see below)
+let still = matchMedia('(prefers-reduced-motion: reduce)').matches || (() => { try { return localStorage.getItem('mv-still') === '1'; } catch (e) { return false; } })();
 const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
 const L = s => (window.MV_TEXT || {})[s] || s;          // assets/i18n/<lang>.js; English needs none
 /* the other language opens at the same place on the same page */
@@ -41,15 +42,36 @@ const loops = new IntersectionObserver(entries => entries.forEach(e => {
 }), { threshold: 0.05 });
 $$('video[data-loop]').forEach(v => loops.observe(v));
 
+/* ---- Pause (first screen, capability line): every moving picture on the site stops, also on the next pages
+   (the client's review, 2026-12-13: persistent motion must be possible to pause) ---- */
+const motion = $$('[data-motion]');
+const showMotion = () => {
+  document.documentElement.classList.toggle('still', still);
+  motion.forEach(b => { b.textContent = L(still ? 'Play' : 'Pause'); b.setAttribute('aria-pressed', still); });
+};
+motion.forEach(b => b.addEventListener('click', () => {
+  still = !still;
+  try { localStorage.setItem('mv-still', still ? '1' : '0'); } catch (e) {}
+  $$('video[data-loop]').forEach(v => { const r = v.getBoundingClientRect(); if (still) v.pause(); else if (r.height && r.bottom > 0 && r.top < innerHeight) play(v); });
+  heroSync(); showMotion();
+}));
+showMotion();
+
+/* ---- the site assessment form ticks the line the visitor came from (contact.html?interest=wolvy#send) ---- */
+const askForm = $('#send');
+if (askForm) {
+  const want = new URLSearchParams(location.search).get('interest');
+  if (want) $$('input[type=checkbox]', askForm).forEach(c => { if (c.value === want) c.checked = true; });
+}
+
 let heroSync = () => {};
 
 /* ---- full-screen hero: one film per product line ---- */
 const hero = $('.hero');
 if (hero) {
   const slides = $$('.slide', hero), chapters = $$('.chapter', hero), tabs = $$('.tab', hero), bars = tabs.map(t => $('i', t));
-  const hold = $('.hold', hero);
-  let at = 0, paused = still, onScreen = true;
-  const sync = () => { hold.textContent = L(paused ? 'Play' : 'Pause'); slides.forEach((v, i) => (i === at && !paused && onScreen) ? play(v) : v.pause()); };
+  let at = 0, onScreen = true;
+  const sync = () => { slides.forEach((v, i) => (i === at && !still && onScreen) ? play(v) : v.pause()); };
   const show = n => {
     at = (n + slides.length) % slides.length;
     slides.forEach((v, i) => { v.classList.toggle('on', i === at); if (i === at) v.currentTime = 0; });
@@ -60,7 +82,6 @@ if (hero) {
   };
   slides.forEach((v, i) => v.addEventListener('ended', () => { if (i === at) show(at + 1); }));
   tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
-  hold.addEventListener('click', () => { paused = !paused; sync(); });
   heroSync = sync;
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(hero);
   let x0 = null;
@@ -151,9 +172,11 @@ $$('canvas.mesh').forEach(canvas => {
   };
   size(); draw();
   addEventListener('resize', () => { size(); if (!running) draw(); });
-  canvas.parentElement.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; });
-  canvas.parentElement.addEventListener('pointerleave', () => pointer = null);
-  new IntersectionObserver(([e]) => { const should = e.isIntersecting && !still; if (should && !running) { running = true; draw(); } else if (!should) running = false; }).observe(canvas);
+  canvas.parentElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = canvas.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; go(); });
+  canvas.parentElement.addEventListener('pointerleave', () => { pointer = null; go(); });
+  let visible = false;
+  const go = () => { const should = visible && pointer && !still; if (should && !running) { running = true; draw(); } else if (!should) running = false; };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; go(); }).observe(canvas);
 });
 
 /* ---- video theater ---- */
