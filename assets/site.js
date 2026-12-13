@@ -1,0 +1,230 @@
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
+const L = s => (window.MV_TEXT || {})[s] || s;          // assets/i18n/<lang>.js; English needs none
+/* the other language opens at the same place on the same page */
+$$('.langs a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href').split('#')[0] + location.hash; }));
+
+/* ---- header and menus ---- */
+const bar = $('.bar');
+const items = $$('.item').filter(i => $('.mega', i));
+const mobile = matchMedia('(max-width:1260px)');
+const set = (item, open) => { item.classList.toggle('open', open); $('.caret', item).setAttribute('aria-expanded', open); };
+const closeAll = except => items.forEach(i => i !== except && set(i, false));
+let timer;
+const burger = $('.burger'), menuName = burger.getAttribute('aria-label');
+const menu = open => { bar.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? L('Close menu') : menuName); };
+items.forEach(item => {
+  // a click on the arrow right after hovering opened the panel keeps it open instead of closing it again
+  item.addEventListener('mouseenter', () => { if (mobile.matches) return; clearTimeout(timer); closeAll(item); if (!item.classList.contains('open')) item.dataset.hover = '1'; set(item, true); });
+  item.addEventListener('mouseleave', () => { if (!mobile.matches) { delete item.dataset.hover; timer = setTimeout(() => set(item, false), 180); } });
+  $('.caret', item).addEventListener('click', () => {
+    const open = !item.classList.contains('open') || item.dataset.hover === '1';
+    delete item.dataset.hover; closeAll(item); set(item, open);
+  });
+  $('.mega', item).addEventListener('click', e => { if (e.target.closest('a')) { set(item, false); menu(false); } });
+});
+burger.addEventListener('click', () => menu(!bar.classList.contains('open')));
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); if (bar.classList.contains('open')) menu(false); } });
+
+/* ---- entrance on scroll ---- */
+const seen = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
+}), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+$$('.reveal, .panel').forEach(el => seen.observe(el));
+
+/* ---- background films play only while on screen ---- */
+const loops = new IntersectionObserver(entries => entries.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting && !still) play(v); else v.pause();
+}), { threshold: 0.05 });
+$$('video[data-loop]').forEach(v => loops.observe(v));
+
+let heroSync = () => {};
+
+/* ---- full-screen hero: one film per product line ---- */
+const hero = $('.hero');
+if (hero) {
+  const slides = $$('.slide', hero), chapters = $$('.chapter', hero), tabs = $$('.tab', hero), bars = tabs.map(t => $('i', t));
+  const hold = $('.hold', hero);
+  let at = 0, paused = still, onScreen = true;
+  const sync = () => { hold.textContent = L(paused ? 'Play' : 'Pause'); slides.forEach((v, i) => (i === at && !paused && onScreen) ? play(v) : v.pause()); };
+  const show = n => {
+    at = (n + slides.length) % slides.length;
+    slides.forEach((v, i) => { v.classList.toggle('on', i === at); if (i === at) v.currentTime = 0; });
+    chapters.forEach((c, i) => c.classList.toggle('on', i === at));
+    tabs.forEach((t, i) => t.classList.toggle('on', i === at));
+    bars.forEach((b, i) => b.style.transform = `scaleX(${i < at ? 1 : 0})`);
+    sync();
+  };
+  slides.forEach((v, i) => v.addEventListener('ended', () => { if (i === at) show(at + 1); }));
+  tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+  hold.addEventListener('click', () => { paused = !paused; sync(); });
+  heroSync = sync;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(hero);
+  let x0 = null;
+  hero.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  hero.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 60) show(at + (d < 0 ? 1 : -1)); x0 = null; }, { passive: true });
+  const tick = () => { const v = slides[at]; if (v.duration) bars[at].style.transform = `scaleX(${v.currentTime / v.duration})`; requestAnimationFrame(tick); };
+  chapters[0].classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => { show(0); tick(); }));
+}
+
+/* ---- everything that follows the scroll position ---- */
+const progress = $('.progress');
+const panels = $$('.panel'), layers = $$('.layer');
+const lights = $$('[data-light] .w');
+const fills = $$('[data-fill] ol');
+const steps = $$('.steps li');
+const links = $$('aside a'), rail = $('.rail');
+let reading = -1;
+const targets = links.map(a => document.getElementById(a.hash.slice(1)));
+const clamp = v => Math.max(0, Math.min(1, v));
+let queued = false;
+function onScroll() {
+  queued = false;
+  const y = scrollY, h = innerHeight;
+  bar.classList.toggle('solid', y > 40);
+  progress.style.transform = `scaleX(${clamp(y / (document.documentElement.scrollHeight - h || 1))})`;
+  if (panels.length) {
+    let now = 0;
+    panels.forEach((p, i) => { if (p.getBoundingClientRect().top < h * 0.5) now = i; });
+    layers.forEach((l, i) => { l.classList.toggle('on', i === now); l.classList.toggle('past', i < now); });
+  }
+  if (lights.length) {
+    const r = lights[0].closest('[data-light]').getBoundingClientRect();
+    const n = Math.round(clamp((h * 0.85 - r.top) / (h * 0.5)) * lights.length);
+    lights.forEach((w, i) => w.classList.toggle('lit', i < n));
+  }
+  fills.forEach(ol => {
+    const r = ol.getBoundingClientRect();
+    const k = clamp((h * 0.82 - r.top) / (h * 0.42));
+    ol.style.setProperty('--p', k);
+    [...ol.children].forEach((li, i, all) => li.classList.toggle('lit', k >= i / (all.length - 1) - 0.01 && k > 0));
+  });
+  if (steps.length) {
+    let best = null, dist = 1e9;
+    steps.forEach(li => { const r = li.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - h * 0.55); if (d < dist) { dist = d; best = li; } });
+    steps.forEach(li => li.classList.toggle('lit', li === best && dist < h * 0.3));
+  }
+  if (links.length) {
+    let now = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < h * 0.4) now = i; });
+    links.forEach((a, i) => a.classList.toggle('now', i === now));
+    if (rail) { rail.style.top = links[now].offsetTop + 'px'; rail.style.height = links[now].offsetHeight + 'px'; }
+    const row = links[now].parentElement;      // on narrow screens the menu scrolls sideways
+    if (now !== reading && row.scrollWidth > row.clientWidth) row.scrollTo({ left: links[now].offsetLeft - (row.clientWidth - links[now].offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
+    reading = now;
+  }
+}
+const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
+addEventListener('scroll', queue, { passive: true });
+addEventListener('resize', queue);
+onScroll();
+
+/* ---- pointer light ---- */
+$$('.glow').forEach(el => el.addEventListener('pointermove', e => {
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${e.clientX - r.left}px`); el.style.setProperty('--my', `${e.clientY - r.top}px`);
+}));
+
+/* ---- moving network lines behind headline blocks ---- */
+$$('canvas.mesh').forEach(canvas => {
+  const g = canvas.getContext('2d');
+  let w, h, dots = [], running = false, pointer = null;
+  const size = () => {
+    const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    w = r.width; h = r.height; canvas.width = w * d; canvas.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+    dots = Array.from({ length: Math.min(90, Math.round(w * h / 13000)) }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 }));
+  };
+  const draw = () => {
+    g.clearRect(0, 0, w, h);
+    const all = pointer ? [...dots, pointer] : dots;
+    dots.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; });
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      const a = all[i], b = all[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 140) { g.strokeStyle = `rgba(242,141,12,${(1 - d / 140) * .32})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+    }
+    g.fillStyle = 'rgba(255,196,107,.75)';
+    dots.forEach(p => g.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4));
+    if (running) requestAnimationFrame(draw);
+  };
+  size(); draw();
+  addEventListener('resize', () => { size(); if (!running) draw(); });
+  canvas.parentElement.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+  canvas.parentElement.addEventListener('pointerleave', () => pointer = null);
+  new IntersectionObserver(([e]) => { const should = e.isIntersecting && !still; if (should && !running) { running = true; draw(); } else if (!should) running = false; }).observe(canvas);
+});
+
+/* ---- video theater ---- */
+const theater = $('.theater');
+const screen = $('video', theater);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-film]');
+  if (!b) return;
+  theater.setAttribute('aria-label', b.dataset.title || L('Video'));
+  screen.src = b.dataset.film;
+  $$('video').forEach(v => v !== screen && v.pause());
+  theater.showModal();
+  play(screen);
+});
+const shut = () => theater.close();
+$('.theater-close').addEventListener('click', shut);
+theater.addEventListener('click', e => { if (e.target === theater) shut(); });
+theater.addEventListener('close', () => {
+  screen.pause(); screen.removeAttribute('src'); screen.load();
+  $$('video[data-loop], .slide.on').forEach(v => { const r = v.getBoundingClientRect(); if (!still && r.bottom > 0 && r.top < innerHeight) play(v); });
+});
+
+/* ---- edge-to-edge films: sound and true full screen ---- */
+$$('.reel').forEach(reel => {
+  const v = $('video', reel), sound = $('.sound', reel);
+  sound.addEventListener('click', () => { v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; play(v); } sound.textContent = L(v.muted ? 'Sound on' : 'Sound off'); });
+  $('.full', reel).addEventListener('click', () => { play(v); if (v.requestFullscreen) v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); });
+});
+
+/* ---- quote form: it only writes an email in the visitor's own app; nothing is sent from the site ---- */
+$$('form.ask').forEach(form => {
+  const say = key => $(`[data-say="${key}"]`, form).textContent;
+  const chinese = document.documentElement.lang.startsWith('zh');
+  const after = name => /[?？]$/.test(name) ? (chinese ? '' : ' ') : chinese ? '：' : ': ';
+  const request = () => $$('.field', form).map(field => {
+    const name = $('span, legend', field).textContent.trim();
+    const control = $('input, select, textarea', field);
+    const value = field.tagName === 'FIELDSET' ? $$('input:checked', field).map(c => c.nextElementSibling.textContent.trim()).join(chinese ? '、' : ', ')
+      : control.tagName === 'SELECT' ? control.value && control.selectedOptions[0].textContent.trim() : control.value.trim();
+    return value && name + after(name) + value;
+  }).filter(Boolean).join('\n');
+  const note = $('.said', form), box = $('.fallback', form);
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    form.dataset.mail = `mailto:${form.dataset.email}?subject=${encodeURIComponent(say('subject'))}&body=${encodeURIComponent(request())}`;
+    // cancelable, so a form service can take over later without touching the rest
+    if (!form.dispatchEvent(new CustomEvent('ask:send', { cancelable: true, detail: form.dataset.mail }))) return;
+    location.href = form.dataset.mail;
+    note.textContent = say('opened');
+  });
+  $('[data-copy]', form).addEventListener('click', () => {
+    if (!form.reportValidity()) return;
+    const text = `${form.dataset.email}\n${say('subject')}\n\n${request()}`;
+    const show = () => { box.hidden = false; box.value = text; box.select(); note.textContent = say('failed'); };
+    if (!navigator.clipboard) return show();
+    navigator.clipboard.writeText(text).then(() => { note.textContent = say('copied'); }, show);
+  });
+});
+
+/* A browser may refuse or stop these films (opened in a background tab, low-power mode, app switching).
+   Try again when the page comes back into view, and once on the visitor's first touch or click. */
+const wake = () => {
+  if (document.hidden || still || $('dialog[open]')) return;
+  $$('video[data-loop]').forEach(v => { const r = v.getBoundingClientRect(); if (v.paused && r.height && r.bottom > 0 && r.top < innerHeight) play(v); });
+  heroSync();
+};
+document.addEventListener('visibilitychange', wake);
+addEventListener('pageshow', wake);
+['pointerdown', 'touchend', 'keydown'].forEach(type => addEventListener(type, wake, { once: true, passive: true }));
+
+// Jump straight to the section when arriving from a menu link on another page.
+// footer groups open one at a time on phones
+$$('.fmore').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.parentElement.classList.toggle('open')))));
+addEventListener('load', () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t) { t.classList.add('in'); t.scrollIntoView({ behavior: 'instant' }); } });
