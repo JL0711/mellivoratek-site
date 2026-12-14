@@ -36,7 +36,7 @@
 @media (max-width:900px){body.home .as-launch span{display:none}body.home .as-launch{padding:.85rem}}
 @media (max-width:640px){.as-launch span{display:none}.as-launch,body.home .as-launch{padding:0;width:46px;height:46px;justify-content:center}}
 /* keep the launcher clear of the home hero controls */
-@media (min-width:901px){body.home .hero-foot{right:200px}:lang(es) body.home .hero-foot{right:236px}}
+@media (min-width:901px){body.home .hero-foot{margin-right:200px}:lang(es) body.home .hero-foot{margin-right:236px}}
 @media (max-width:900px){body.home .hero-tools{padding-right:52px}}
 @media (max-width:359px){body.home .hero-tools{gap:.35rem}body.home .hero-tools button{padding-left:.5rem;padding-right:.5rem;font-size:.68rem}}
 
