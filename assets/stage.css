@@ -3,7 +3,7 @@
 .stories-head{max-width:46rem;margin-bottom:2rem}.stories-head .sub{color:var(--dim)}
 .story-tabs{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.9rem;margin-bottom:.4rem;scrollbar-width:thin}
 .story-tabs button{flex:none;display:flex;align-items:center;gap:.6rem;background:var(--raise);border:1px solid var(--line);padding:.6rem 1rem;font:500 .88rem var(--display);white-space:nowrap;transition:border-color .2s}
-.story-tabs b{font:500 .68rem var(--mono);color:var(--amber)}
+.story-tabs b{font:500 .68rem var(--label);color:var(--amber)}
 .story-tabs button:hover{border-color:var(--amber)}
 .story-tabs button[aria-selected="true"]{background:var(--amber);border-color:var(--amber);color:#0d0e0e}.story-tabs button[aria-selected="true"] b{color:#0d0e0e}
 .story{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1.4rem;align-items:start}
@@ -12,19 +12,19 @@
 .story-stage svg{display:block;width:100%;height:100%;user-select:none}
 .story-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0f0f0f;display:none;pointer-events:none}
 .story-stage.is-clip video{display:block}.story-stage.is-clip svg{position:relative}
-.story-stage text{font-family:var(--body);letter-spacing:0}.story-stage text.mono{font-family:var(--mono)}.story-stage text.disp{font-family:var(--display)}
+.story-stage text{font-family:var(--body);letter-spacing:0}.story-stage text.mono{font-family:var(--label)}.story-stage text.disp{font-family:var(--display)}
 .story-controls{display:flex;align-items:center;gap:.8rem;margin-top:.7rem}
-.story-controls button{flex:none;background:none;border:1px solid var(--line);padding:.35rem .9rem;min-width:5.4rem;font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.story-controls button{flex:none;background:none;border:1px solid var(--line);padding:.35rem .9rem;min-width:5.4rem;font:500 .72rem var(--label);letter-spacing:.1em;text-transform:uppercase}
 .story-controls button:hover{border-color:var(--amber);color:var(--amber)}
 .story-bar{flex:1;height:3px;background:var(--line);overflow:hidden}.story-bar b{display:block;height:100%;background:var(--amber);transform:scaleX(0);transform-origin:left}
-.story-badge{margin-top:.5rem;font:500 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.story-badge{margin-top:.5rem;font:500 .68rem var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .scene-info h3{font-size:clamp(1.3rem,2vw,1.75rem);margin-bottom:.7rem}.scene-info .kicker{margin-bottom:.6rem}
 .story-lead{color:var(--dim);font-size:.95rem;margin-bottom:1.1rem}
 .story-steps{border-top:1px solid var(--line)}
 .story-steps li{border-bottom:1px solid var(--line)}
 .story-steps button{display:grid;grid-template-columns:1.9rem 1fr;gap:.75rem;width:100%;text-align:left;background:none;border:0;padding:.7rem .2rem;transition:background .25s}
 .story-steps button:hover{background:rgba(251,243,229,.04)}
-.story-steps b{display:grid;place-items:center;width:1.7rem;height:1.7rem;border:1px solid var(--line);border-radius:50%;font:500 .72rem var(--mono);color:var(--dim);transition:background .25s,color .25s,border-color .25s}
+.story-steps b{display:grid;place-items:center;width:1.7rem;height:1.7rem;border:1px solid var(--line);border-radius:50%;font:500 .72rem var(--label);color:var(--dim);transition:background .25s,color .25s,border-color .25s}
 .story-steps strong{display:block;font:600 .95rem/1.7rem var(--display)}
 .story-steps em{display:block;font-style:normal;font-size:.87rem;line-height:1.55;color:var(--dim);transition:color .25s}
 .story-steps li.on button{background:rgba(242,141,12,.1)}
@@ -74,7 +74,7 @@
 .story-tabs.grouped{display:grid;gap:0;overflow:visible;padding-bottom:1rem}
 .story-group{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1rem;align-items:start;padding:.8rem 0;border-top:1px solid var(--line)}
 .story-group:first-child{border-top:0;padding-top:0}
-.story-group-name{font:500 .66rem var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);padding-top:.35rem}
+.story-group-name{font:500 .66rem var(--label);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);padding-top:.35rem}
 .story-group-name b{display:block;font:600 1.05rem var(--display);letter-spacing:0;text-transform:none;color:var(--text);margin-bottom:.2rem}
 .story-row{display:flex;flex-wrap:wrap;gap:.5rem}
 @media (min-width:1101px){.story-tabs:not(.grouped){flex-wrap:wrap;overflow:visible}}

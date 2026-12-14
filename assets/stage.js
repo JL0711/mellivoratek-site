@@ -26,7 +26,7 @@
   var ruler = null;
   function wide(text, size, font, weight) {
     ruler = ruler || document.createElement('canvas').getContext('2d');
-    var family = getComputedStyle(document.documentElement).getPropertyValue(font === 'mono' ? '--mono' : font === 'disp' ? '--display' : '--body').trim();
+    var family = getComputedStyle(document.documentElement).getPropertyValue(font === 'mono' ? '--label' : font === 'disp' ? '--display' : '--body').trim();
     ruler.font = (weight || 500) + ' ' + size + 'px ' + (family || 'sans-serif');
     return Math.ceil(ruler.measureText(text).width);
   }

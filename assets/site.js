@@ -179,6 +179,36 @@ $$('canvas.mesh').forEach(canvas => {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; go(); }).observe(canvas);
 });
 
+/* ---- captions: every film has them in English, Chinese and Spanish (film-<name>.<lang>.vtt beside it, made by
+   tools/film_captions.py). The page's language comes first; a visitor's choice, or "off", is kept for every film. ---- */
+const CAPTIONS = [['en', 'English'], ['zh', '中文'], ['es', 'Español']];
+let cc = (() => { try { return localStorage.getItem('mv-cc'); } catch (e) { return null; } })() || document.documentElement.lang.slice(0, 2);
+const showCaptions = v => { for (const t of v.textTracks) t.mode = t.language === cc ? 'showing' : 'disabled'; };
+const caption = (v, film) => {
+  $$('track', v).forEach(t => t.remove());
+  const m = (film || '').match(/^(.*film-[a-z-]+)\.mp4(\?v=\w+)?$/);
+  if (!m) return;
+  for (const [code, name] of CAPTIONS) {
+    const t = document.createElement('track');
+    t.kind = 'captions'; t.srclang = code; t.label = name; t.src = `${m[1]}.${code}.vtt${m[2] || ''}`;
+    v.append(t);
+  }
+  // the browser picks a track of its own once the film loads (its own language, say); the visitor's choice wins
+  v.dataset.ccReady = '';
+  showCaptions(v);
+  v.addEventListener('loadedmetadata', () => { showCaptions(v); setTimeout(() => { showCaptions(v); v.dataset.ccReady = '1'; }, 50); }, { once: true });
+};
+const ccButtons = () => $$('[data-cc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cc === cc)));
+const chooseCaptions = code => {
+  cc = code; try { localStorage.setItem('mv-cc', code); } catch (e) {}
+  $$('video').forEach(v => v.textTracks.length && showCaptions(v));
+  ccButtons();
+};
+$$('[data-cc]').forEach(b => b.addEventListener('click', () => chooseCaptions(b.dataset.cc)));
+ccButtons();
+// the muted films that run on the pages carry them too, so they can be followed without sound
+$$('.reel video').forEach(v => caption(v, v.getAttribute('src')));
+
 /* ---- video theater ---- */
 const theater = $('.theater');
 const screen = $('video', theater);
@@ -187,15 +217,23 @@ document.addEventListener('click', e => {
   if (!b) return;
   theater.setAttribute('aria-label', b.dataset.title || L('Video'));
   screen.src = b.dataset.film;
+  caption(screen, b.dataset.film);
   $$('video').forEach(v => v !== screen && v.pause());
   theater.showModal();
   play(screen);
+});
+// a choice made in the player's own captions menu counts too
+screen.textTracks.addEventListener('change', () => {
+  if (!screen.textTracks.length || !theater.open || screen.dataset.ccReady !== '1') return;
+  const on = [...screen.textTracks].find(t => t.mode === 'showing');
+  const code = on ? on.language : 'off';
+  if (code !== cc) chooseCaptions(code);
 });
 const shut = () => theater.close();
 $('.theater-close').addEventListener('click', shut);
 theater.addEventListener('click', e => { if (e.target === theater) shut(); });
 theater.addEventListener('close', () => {
-  screen.pause(); screen.removeAttribute('src'); screen.load();
+  screen.pause(); $$('track', screen).forEach(t => t.remove()); screen.removeAttribute('src'); screen.load();
   $$('video[data-loop], .slide.on').forEach(v => { const r = v.getBoundingClientRect(); if (!still && r.bottom > 0 && r.top < innerHeight) play(v); });
 });
 
@@ -206,7 +244,8 @@ $$('.reel').forEach(reel => {
   $('.full', reel).addEventListener('click', () => { play(v); if (v.requestFullscreen) v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); });
 });
 
-/* ---- quote form: it only writes an email in the visitor's own app; nothing is sent from the site ---- */
+/* ---- quote form: with a form service (data-endpoint, build.py FORM) the request goes straight to sales and the visitor
+   sees that it arrived; without one, or if sending fails, it writes an email in the visitor's own app ---- */
 $$('form.ask').forEach(form => {
   const say = key => $(`[data-say="${key}"]`, form).textContent;
   const chinese = document.documentElement.lang.startsWith('zh');
@@ -219,13 +258,27 @@ $$('form.ask').forEach(form => {
     return value && name + after(name) + value;
   }).filter(Boolean).join('\n');
   const note = $('.said', form), box = $('.fallback', form);
-  form.addEventListener('submit', e => {
+  const value = n => ($$('.field', form)[n].querySelector('input') || {}).value?.trim() || '';
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     form.dataset.mail = `mailto:${form.dataset.email}?subject=${encodeURIComponent(say('subject'))}&body=${encodeURIComponent(request())}`;
-    // cancelable, so a form service can take over later without touching the rest
+    // cancelable, so other code can take over without touching the rest
     if (!form.dispatchEvent(new CustomEvent('ask:send', { cancelable: true, detail: form.dataset.mail }))) return;
+    if (form.dataset.endpoint) {
+      if ($('.hp', form)?.checked) return;            // filled in by a robot
+      const send = $('[type="submit"]', form);
+      send.disabled = true; note.textContent = say('sending');
+      try {
+        const extra = JSON.parse(form.dataset.fields || '{}');
+        const r = await fetch(form.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...extra, subject: say('subject'), _subject: say('subject'), name: value(0), contact: value(1), message: request(), page: location.href }) });
+        if (!r.ok) throw new Error(String(r.status));
+        note.textContent = say('sent'); form.reset(); return;
+      } catch {
+        note.textContent = say('unsent');
+      } finally { send.disabled = false; }
+    } else note.textContent = say('opened');
     location.href = form.dataset.mail;
-    note.textContent = say('opened');
   });
   $('[data-copy]', form).addEventListener('click', () => {
     if (!form.reportValidity()) return;
@@ -248,6 +301,4 @@ addEventListener('pageshow', wake);
 ['pointerdown', 'touchend', 'keydown'].forEach(type => addEventListener(type, wake, { once: true, passive: true }));
 
 // Jump straight to the section when arriving from a menu link on another page.
-// footer groups open one at a time on phones
-$$('.fmore').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.parentElement.classList.toggle('open')))));
 addEventListener('load', () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t) { t.classList.add('in'); t.scrollIntoView({ behavior: 'instant' }); } });
