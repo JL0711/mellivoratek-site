@@ -2,7 +2,7 @@
    The key is the English text written in stage.js / site.js. */
 window.MV_TEXT = {
   // buttons
-  'Play': '播放', 'Pause': '暂停', 'Close': '关闭', 'Full screen': '全屏', 'Sound on': '打开声音', 'Sound off': '关闭声音', 'Video': '视频', 'Close menu': '关闭菜单', ' (animation)': '（动画）',
+  'Play': '播放', 'Pause': '暂停', 'Close': '关闭', 'Full screen': '全屏', 'Sound on': '打开声音', 'Sound off': '关闭声音', 'Video': '视频', 'This film could not be loaded.': '这个视频没能加载。', 'Open the film file': '直接打开视频文件', 'Close menu': '关闭菜单', ' (animation)': '（动画）',
   // camera headers
   'CAM 01 · PERIMETER': 'CAM 01 · 周界', 'CAM 02 · ENTRANCE': 'CAM 02 · 入口', 'CAM 03 · YARD · AFTER HOURS': 'CAM 03 · 场院 · 闭场时段', 'CAM 04 · SIDE DRIVEWAY': 'CAM 04 · 侧车道', 'CAM 05 · FRONT ENTRANCE': 'CAM 05 · 正门入口',
   'REMOTE GUARD · LIVE VIEW': '远程值守 · 实时画面', 'OPERATOR · LIVE VIEW': '值守人员 · 实时画面', 'SITE VIEW · PATROL': '全场视图 · 巡逻', 'AI ANALYTICS · ILLUSTRATION': 'AI 分析 · 示意', 'STOCK ROOM · ILLUSTRATION': '库房 · 示意', 'DECISION SUPPORT · ILLUSTRATION': '决策支持 · 示意', 'HIGH AVAILABILITY · ILLUSTRATION': '高可用 · 示意',

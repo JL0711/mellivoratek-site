@@ -177,6 +177,7 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 .theater[open]{animation:pop .4s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(1.04)}}
 .theater video{width:100%;height:100%;object-fit:contain}
 .theater-close{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;background:rgba(6,6,8,.65);border:1px solid var(--line);font-size:1.6rem;line-height:1}.theater-close:hover{color:var(--amber);border-color:var(--amber)}
+.theater-note{position:absolute;left:18px;right:18px;bottom:max(24px,env(safe-area-inset-bottom));margin:0;padding:.8rem 1rem;background:rgba(6,6,8,.88);border:1px solid var(--line);text-align:center;font-size:.9rem;line-height:1.5}.theater-note a{color:var(--amber);text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- AI and custom development ---------- */
 .ai{text-align:center;padding:6.5rem var(--gut);border-top:1px solid var(--line)}.ai.dark{background:var(--deep)}

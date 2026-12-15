@@ -212,11 +212,32 @@ $$('.reel video').forEach(v => caption(v, v.getAttribute('src')));
 /* ---- video theater ---- */
 const theater = $('.theater');
 const screen = $('video', theater);
+/* A phone can fail to start a film (a connection that dropped, or pieces of an older copy it kept from before an update).
+   It tries once more under a fresh address, from where it stopped; if that fails too, the visitor is told and can open the file itself. */
+const note = document.createElement('p');
+note.className = 'theater-note'; note.hidden = true; theater.append(note);
+let current = '', retried = false;
+screen.addEventListener('error', () => {
+  if (!theater.open || !current) return;
+  if (!retried) {
+    retried = true;
+    const at = screen.currentTime;
+    screen.src = `${current}${current.includes('?') ? '&' : '?'}r=${Date.now()}`;
+    if (at) screen.addEventListener('loadedmetadata', () => { screen.currentTime = at; }, { once: true });
+    play(screen);
+    return;
+  }
+  const link = document.createElement('a');
+  link.href = current; link.target = '_blank'; link.rel = 'noopener'; link.textContent = L('Open the film file');
+  note.replaceChildren(`${L('This film could not be loaded.')} `, link);
+  note.hidden = false;
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-film]');
   if (!b) return;
   theater.setAttribute('aria-label', b.dataset.title || L('Video'));
-  screen.src = b.dataset.film;
+  current = b.dataset.film; retried = false; note.hidden = true;
+  screen.src = current;
   caption(screen, b.dataset.film);
   $$('video').forEach(v => v !== screen && v.pause());
   theater.showModal();

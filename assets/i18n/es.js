@@ -2,7 +2,7 @@
    The key is the English text written in stage.js / site.js. */
 window.MV_TEXT = {
   // buttons
-  'Play': 'Reproducir', 'Pause': 'Pausar', 'Close': 'Cerrar', 'Full screen': 'Pantalla completa', 'Sound on': 'Activar sonido', 'Sound off': 'Silenciar', 'Video': 'Video', 'Close menu': 'Cerrar menú', ' (animation)': ' (animación)',
+  'Play': 'Reproducir', 'Pause': 'Pausar', 'Close': 'Cerrar', 'Full screen': 'Pantalla completa', 'Sound on': 'Activar sonido', 'Sound off': 'Silenciar', 'Video': 'Video', 'This film could not be loaded.': 'No se pudo cargar este video.', 'Open the film file': 'Abrir el archivo de video', 'Close menu': 'Cerrar menú', ' (animation)': ' (animación)',
   // camera headers
   'CAM 01 · PERIMETER': 'CAM 01 · PERÍMETRO', 'CAM 02 · ENTRANCE': 'CAM 02 · ENTRADA', 'CAM 03 · YARD · AFTER HOURS': 'CAM 03 · PATIO · FUERA DE HORARIO', 'CAM 04 · SIDE DRIVEWAY': 'CAM 04 · ACCESO LATERAL', 'CAM 05 · FRONT ENTRANCE': 'CAM 05 · ENTRADA PRINCIPAL',
   'REMOTE GUARD · LIVE VIEW': 'GUARDIA REMOTO · EN VIVO', 'OPERATOR · LIVE VIEW': 'OPERADOR · EN VIVO', 'SITE VIEW · PATROL': 'VISTA DEL SITIO · RONDÍN', 'AI ANALYTICS · ILLUSTRATION': 'ANÁLISIS CON IA · ILUSTRACIÓN', 'STOCK ROOM · ILLUSTRATION': 'ALMACÉN · ILUSTRACIÓN', 'DECISION SUPPORT · ILLUSTRATION': 'APOYO A DECISIONES · ILUSTRACIÓN', 'HIGH AVAILABILITY · ILLUSTRATION': 'ALTA DISPONIBILIDAD · ILUSTRACIÓN',
