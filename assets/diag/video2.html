@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Video test 2</title>
+<style>
+  body{margin:0;padding:16px 16px 80px;background:#000;color:#eee;font:15px/1.45 -apple-system,system-ui,sans-serif}
+  h1{font-size:20px;margin:0 0 6px} h2{font-size:16px;margin:22px 0 6px;color:#f5a623}
+  p{margin:6px 0;color:#bbb}
+  button{font-size:18px;padding:13px 18px;margin:6px 6px 6px 0;border-radius:12px;border:0;background:#f5a623;color:#000;font-weight:700}
+  button.alt{background:#333;color:#fff}
+  button.sm{font-size:15px;padding:9px 12px;margin:4px 4px 4px 0}
+  #summary{margin:10px -16px;padding:10px 16px;background:#1a1a1a;border-left:5px solid #f5a623;font:13px/1.55 ui-monospace,Menlo,monospace;color:#fff;white-space:pre-wrap;word-break:break-word}
+  #log div{font:12.5px/1.45 ui-monospace,Menlo,monospace;word-break:break-word;margin:0 0 3px}
+  #log .ev{color:#888;margin-bottom:9px}
+  #log .h{color:#f5a623;margin-top:12px;font-weight:700}
+  video{width:100%;max-height:120px;background:#222;display:block;margin:6px 0}
+  dialog{padding:0;border:0;background:#000;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0}
+  dialog video{width:100%;max-height:none;height:70%}
+  #dmsg{position:absolute;left:12px;right:12px;bottom:70px;font:13px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.8);padding:8px;word-break:break-word}
+  #dclose{position:absolute;top:12px;right:12px}
+</style>
+</head>
+<body>
+<h1>Video test 2 / 视频测试 2</h1>
+<p>1) 点橙色按钮，等它跑完（约 2–4 分钟；别锁屏、别切到别的 App；先关掉“低电量模式”）。 2) 整页截图发给我（最上面的 SUMMARY 那几行最重要）。<br>
+Tap the orange button, wait until it says DONE (2–4 min, do not lock the screen or switch apps, turn Low Power Mode off), then send a full-page screenshot.</p>
+<p><button id="run">开始测试 / Run all</button><button id="runr" class="alt">只测新版本 / Renditions only</button></p>
+<div id="summary">SUMMARY: not run yet</div>
+<p style="font-size:12px;color:#888">OK = plays and seeks · ERRn = MediaError code n (4 = source not supported) · TIMEOUT = nothing in 25 s · STUCK = loaded but no progress · BLOCKED = autoplay refused · MISSING = file not uploaded</p>
+<div id="stage"></div>
+<div id="log"></div>
+
+<h2>真实流程（带声音，和网站里一样：对话框 + 点开才加载）</h2>
+<p>测完上面的以后，再点这些（每个都是带声音、preload=none、放在全屏对话框里），看看会怎样，把结果也截图。 Same steps as the site's player (with sound):</p>
+<p id="realbtns"><button class="alt sm" data-src="../video/film-honey-badger.mp4" data-trk="film-honey-badger">原片 Honey Badger</button><button class="alt sm" data-src="../video/film-wolvy.mp4" data-trk="film-wolvy">原片 Wolvy</button></p>
+<dialog id="d"><video id="dv" controls playsinline preload="none"></video><div id="dmsg"></div><button id="dclose" class="alt">✕</button></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const log = (s, cls) => { const d = document.createElement('div'); d.textContent = s; if (cls) d.className = cls; $('#log').append(d); return d; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const V = '../video/';
+
+// Every file under test. Paths are relative to this page, so put the page and these files in the same folder.
+// O is the live production film, exactly as the site's player requests it.
+const FILES = [
+  { k: 'O',   n: 'ORIGINAL film as on the site (../video/film-honey-badger.mp4)', src: V + 'film-honey-badger.mp4' },
+  { k: 'OLD', n: 'OLDER version of the same film (12-14 00:52), first 12 s, stream copy', src: './old-gen-12s.mp4' },
+  { k: 'R1',  n: '12 s: High L3.1 720p25 re-encoded, AAC 48k stereo', src: './r1-high-clean.mp4' },
+  { k: 'R5',  n: '12 s: same as R1 but NO audio track', src: './r5-no-audio.mp4' },
+  { k: 'R7',  n: '12 s: original H.264 bitstream copied, NO audio', src: './r7-original-video-only.mp4' },
+  { k: 'R8',  n: '12 s: original AAC copied, NO video (.m4a)', src: './r8-original-audio-only.m4a' },
+  { k: 'R9',  n: '12 s: original remuxed (both bitstreams copied, new container)', src: './r9-remux-copy.mp4' },
+  { k: 'R10', n: 'FULL 78 s: Apple encoders (VideoToolbox H.264 + AudioToolbox AAC)', src: './r10-apple-encoders.mp4' },
+  { k: 'R11', n: '12 s: x264 video (same as R1) + Apple AAC', src: './r11-x264-video-apple-aac.mp4' },
+  { k: 'R12', n: '12 s: Apple H.264 (same as R10) + ffmpeg AAC (same as R1)', src: './r12-apple-video-ffmpeg-aac.mp4' },
+  { k: 'R2',  n: '12 s: Main L3.1 960x540, AAC 48k', src: './r2-main-540.mp4' },
+  { k: 'R3',  n: '12 s: Constrained Baseline L3.0 640x360, AAC 44.1k', src: './r3-baseline-360.mp4' },
+  { k: 'R6',  n: 'first 12 s of the original (stream copy)', src: './r6-short-clip.mp4' },
+  { k: 'R4',  n: '12 s as HLS, MPEG-TS segments (native <video src=.m3u8>)', src: './hls/index.m3u8' },
+];
+const OLD = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+const results = {};
+
+function summary(state) {
+  const part = ks => ks.map(k => `${k}:${results[k] ? results[k].tag : '-'}`).join('  ');
+  $('#summary').textContent =
+    `SUMMARY (${state})\n` +
+    part(FILES.map(f => f.k)) + '\n' + part(OLD) + '\n' + navigator.userAgent.replace(/^Mozilla\/5.0 /, '');
+}
+
+// ---- who is asking ----
+async function device() {
+  log('== 设备 / device', 'h');
+  log('UA: ' + navigator.userAgent);
+  log(`screen ${screen.width}x${screen.height} @${devicePixelRatio}x · viewport ${innerWidth}x${innerHeight} · cores ${navigator.hardwareConcurrency} · touch ${navigator.maxTouchPoints}`);
+  log('connection: ' + (navigator.connection ? `${navigator.connection.effectiveType} saveData=${navigator.connection.saveData}` : 'n/a (normal on iPhone)'));
+  log('page: ' + location.href + ' · online=' + navigator.onLine + ' · reducedMotion=' + matchMedia('(prefers-reduced-motion: reduce)').matches);
+  log(`MediaSource=${typeof MediaSource} ManagedMediaSource=${typeof ManagedMediaSource} · audioTracks on video: ${'audioTracks' in HTMLMediaElement.prototype} · getVideoPlaybackQuality: ${'getVideoPlaybackQuality' in HTMLVideoElement.prototype}`);
+  log('== canPlayType（手机自己说它能播什么）', 'h');
+  const v = document.createElement('video');
+  for (const t of [
+    'video/mp4', 'video/mp4; codecs="avc1.64001f, mp4a.40.2"', 'video/mp4; codecs="avc1.4d401f, mp4a.40.2"',
+    'video/mp4; codecs="avc1.42c01e, mp4a.40.2"', 'video/mp4; codecs="avc1.640028, mp4a.40.2"', 'video/mp4; codecs="avc1.64001f"', 'video/mp4; codecs="mp4a.40.2"',
+    'audio/mp4; codecs="mp4a.40.2"', 'application/vnd.apple.mpegurl', 'application/x-mpegURL', 'video/webm',
+  ]) log(`${t}  →  "${v.canPlayType(t)}"`);
+  log('== mediaCapabilities.decodingInfo（系统自己说能不能流畅硬解）', 'h');
+  if (!navigator.mediaCapabilities) { log('mediaCapabilities: n/a'); return; }
+  for (const [name, codec, w, h, br, sr] of [
+    ['High 3.1 720p25 + AAC 48k (R1)', 'avc1.64001f', 1280, 720, 1400000, 48000],
+    ['High 3.1 720p25 + AAC 44.1k (original)', 'avc1.64001f', 1280, 720, 1140000, 44100],
+    ['Main 3.1 540p25 (R2)', 'avc1.4d401f', 960, 540, 850000, 48000],
+    ['Baseline 3.0 360p25 (R3)', 'avc1.42c01e', 640, 360, 570000, 44100],
+  ]) {
+    try {
+      const r = await navigator.mediaCapabilities.decodingInfo({
+        type: 'file',
+        video: { contentType: `video/mp4; codecs="${codec}"`, width: w, height: h, bitrate: br, framerate: 25 },
+        audio: { contentType: 'audio/mp4; codecs="mp4a.40.2"', channels: '2', bitrate: 128000, samplerate: sr },
+      });
+      log(`${name}: supported=${r.supported} smooth=${r.smooth} powerEfficient=${r.powerEfficient}`);
+    } catch (e) { log(`${name}: decodingInfo threw ${e.name} ${e.message}`); }
+  }
+}
+
+// ---- the network, without any video element ----
+async function network(withBlob) {
+  log('== 网络层（fetch，不用视频元素）', 'h');
+  for (const u of [
+    V + 'film-honey-badger.mp4', './r1-high-clean.mp4', './r5-no-audio.mp4', './r8-original-audio-only.m4a',
+    './hls/index.m3u8', './hls/stream_0.m3u8', './hls/seg_0_000.ts',
+  ]) {
+    try {
+      const t0 = performance.now();
+      const r = await fetch(u, { headers: { Range: 'bytes=0-1' }, cache: 'no-store' });
+      const b = await r.arrayBuffer();
+      const h = n => r.headers.get(n);
+      log(`${u} bytes=0-1 → ${r.status} got ${b.byteLength}B · type=${h('content-type')} range=${h('content-range')} accept-ranges=${h('accept-ranges')} etag=${h('etag')} encoding=${h('content-encoding')} · ${Math.round(performance.now() - t0)}ms`);
+    } catch (e) { log(`${u} fetch FAILED: ${e}`, 'bad'); }
+  }
+  if (!withBlob) return;
+  try {
+    const t0 = performance.now();
+    const r = await fetch(V + 'film-honey-badger.mp4?x=' + Date.now(), { cache: 'no-store' });
+    const b = await r.blob();
+    log(`整片下载 film-honey-badger.mp4: ${r.status} ${b.size}B（应为 12218996）type=${b.type} 用时 ${Math.round(performance.now() - t0)}ms`);
+    window.__blob = b;
+  } catch (e) { log('整片下载失败: ' + e, 'bad'); }
+}
+
+// ---- one file, one video element, muted: load, play ~3 s, seek to 60%, report everything ----
+async function probe(f) {
+  try {   // a file that was not uploaded is "MISSING", not a media error
+    const h = await fetch(f.src, { method: 'HEAD', cache: 'no-store' });
+    if (h.status === 404) { results[f.k] = { tag: 'MISSING' }; log(`⚪ ${f.k} ${f.n}: MISSING (404, file not uploaded)`, 'bad'); summary('running…'); return false; }
+  } catch (e) { /* network trouble: let the video element try and report it */ }
+  const v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+  v.preload = 'auto'; v.controls = true;
+  $('#stage').append(v);
+  const t0 = performance.now(), now = () => Math.round(performance.now() - t0), ev = [];
+  for (const e of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'playing', 'error', 'stalled', 'abort', 'emptied', 'waiting', 'seeking', 'seeked', 'ended'])
+    v.addEventListener(e, () => { if (ev.length < 30) ev.push(e + '@' + now()); });
+  let playErr = '', pres = 0;   // pres = frames the page actually got to draw (only counts while the element is on screen)
+  const tick = (n, m) => { pres = m.presentedFrames; v.requestVideoFrameCallback(tick); };
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick);
+  const first = await new Promise(resolve => {
+    v.addEventListener('loadeddata', () => resolve('LOADED'), { once: true });
+    v.addEventListener('error', () => resolve('ERROR'), { once: true });
+    setTimeout(() => resolve('TIMEOUT'), 25000);
+    v.src = f.src;
+    const p = v.play(); if (p) p.catch(e => { playErr = e.name; });
+  });
+  let tag = first === 'ERROR' ? 'ERR' + (v.error ? v.error.code : '?') : first, prog = '', seek = '';
+  const isAudioOnly = f.src.endsWith('.m4a');
+  if (first === 'LOADED') {
+    if (v.paused) { try { await v.play(); playErr = ''; } catch (e) { playErr = e.name; } }
+    const tp = performance.now();
+    await sleep(3000);
+    const adv = v.currentTime;
+    prog = `play ${adv.toFixed(1)}s in ${((performance.now() - tp) / 1000).toFixed(1)}s`;
+    if (v.error) tag = 'ERR' + v.error.code;
+    else if (adv > 1.5) {
+      tag = 'OK';
+      if (isFinite(v.duration)) {            // seek test: this makes the browser issue fresh range requests
+        const target = v.duration * 0.6;
+        const done = new Promise(res => { v.addEventListener('seeked', () => res('seeked'), { once: true }); v.addEventListener('error', () => res('error'), { once: true }); setTimeout(() => res('timeout'), 10000); });
+        v.currentTime = target;
+        const sr = await done;
+        await sleep(1500);
+        const moved = v.currentTime - target;
+        if (v.error) { tag = 'ERR' + v.error.code; seek = `seek→${sr}, then error`; }
+        else if (sr === 'seeked' && moved > 0.5) seek = `seek 60% ok (+${moved.toFixed(1)}s)`;
+        else { tag = 'SEEKFAIL'; seek = `seek 60% ${sr}, moved ${moved.toFixed(1)}s`; }
+      }
+    } else if (playErr === 'NotAllowedError') tag = 'BLOCKED';
+    else tag = 'STUCK';
+  }
+  const e = v.error, q = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : null;
+  const wk = typeof v.webkitDecodedFrameCount === 'number' ? ` webkit(frames=${v.webkitDecodedFrameCount} vbytes=${v.webkitVideoDecodedByteCount} abytes=${v.webkitAudioDecodedByteCount} dropped=${v.webkitDroppedFrameCount})` : '';
+  const trk = v.audioTracks || v.videoTracks ? ` tracks(a=${v.audioTracks ? v.audioTracks.length : '?'} v=${v.videoTracks ? v.videoTracks.length : '?'})` : '';
+  const ok = tag === 'OK';
+  results[f.k] = { tag };
+  log(`${ok ? '✅' : '❌'} ${f.k} ${f.n}: ${tag}${e ? ` code=${e.code} message="${e.message}"` : ''}${playErr ? ` play()=${playErr}` : ''} · ${prog} ${seek} · ready=${v.readyState} net=${v.networkState} · ${v.videoWidth}x${v.videoHeight} dur=${isFinite(v.duration) ? v.duration.toFixed(1) : v.duration}${q ? ` · frames ${q.totalVideoFrames}/${q.droppedVideoFrames}drop/${q.corruptedVideoFrames || 0}corrupt` : ''}${v.requestVideoFrameCallback ? ` · drawn=${pres}` : ''}${wk}${trk} · src=${v.currentSrc}`, ok ? '' : 'bad');
+  log('events: ' + ev.join(' '), 'ev');
+  v.pause(); v.removeAttribute('src'); v.load(); v.remove();
+  summary('running…');
+  return ok;
+}
+
+// ---- the original A–H tests (unchanged from video.html) ----
+async function test(name, setup, opts = {}) {
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.controls = true;
+  $('#stage').append(v);
+  const t0 = performance.now(), ev = [];
+  for (const e of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'error', 'stalled', 'suspend', 'abort', 'emptied', 'waiting'])
+    v.addEventListener(e, () => ev.push(e + '@' + Math.round(performance.now() - t0)));
+  const res = await new Promise(resolve => {
+    v.addEventListener('loadeddata', () => resolve('LOADED'), { once: true });
+    v.addEventListener('error', () => resolve('ERROR'), { once: true });
+    setTimeout(() => resolve('TIMEOUT'), 25000);
+    setup(v);
+  });
+  let played = '';
+  if (res === 'LOADED') {
+    try { await v.play(); await sleep(2200); played = v.currentTime > 0.6 ? `PLAYS t=${v.currentTime.toFixed(1)}` : `no progress t=${v.currentTime.toFixed(2)}`; }
+    catch (err) { played = 'play() refused: ' + err.name; }
+  }
+  const e = v.error, ok = played.startsWith('PLAYS');
+  results[name.split(' ')[0]] = { tag: ok ? 'OK' : res === 'ERROR' ? 'ERR' + (e ? e.code : '?') : res === 'TIMEOUT' ? 'TIMEOUT' : played.startsWith('play()') ? 'BLOCKED' : 'STUCK' };
+  log(`${ok ? '✅' : '❌'} ${name}: ${res}${e ? ` code=${e.code} message="${e.message}"` : ''} · readyState=${v.readyState} network=${v.networkState} · ${v.videoWidth}x${v.videoHeight} dur=${isFinite(v.duration) ? v.duration.toFixed(1) : v.duration} ${played}`, ok ? '' : 'bad');
+  log('events: ' + ev.join(' '), 'ev');
+  v.pause(); v.removeAttribute('src'); v.load(); v.remove();
+  summary('running…');
+  return ok;
+}
+
+const addTracks = (v, name) => { for (const c of ['en', 'zh', 'es']) { const t = document.createElement('track'); t.kind = 'captions'; t.srclang = c; t.label = c; t.src = `${V}${name}.${c}.vtt`; v.append(t); } for (const t of v.textTracks) t.mode = t.language === 'en' ? 'showing' : 'disabled'; };
+
+async function run(mode) {
+  $('#run').disabled = $('#runr').disabled = true;
+  $('#log').textContent = '';
+  for (const k of Object.keys(results)) delete results[k];
+  summary('running…');
+  await device();
+  await network(mode === 'all');
+  log('== 新版本逐个测试（静音，一次一个，每个：加载→播3秒→跳到60%）', 'h');
+  for (const f of FILES) await probe(f);
+  if (mode === 'all') {
+    log('== 原来的 A–H 测试（一次只放一个，静音）', 'h');
+    await test('A 小片 loop-it.mp4（无声，754kbps）', v => v.src = V + 'loop-it.mp4');
+    await test('B 小片 svc-network.mp4（3 秒）', v => v.src = V + 'svc-network.mp4');
+    await test('C 片子 film-honey-badger.mp4（网站里用的，12MB）', v => v.src = V + 'film-honey-badger.mp4');
+    await test('D 同上 + 字幕轨道', v => { v.src = V + 'film-honey-badger.mp4'; addTracks(v, 'film-honey-badger'); });
+    await test('E 同上，但先整片下载再从内存播放（blob）', v => { v.src = URL.createObjectURL(window.__blob); });
+    await test('F film-wolvy.mp4', v => v.src = V + 'film-wolvy.mp4');
+    await test('G zh/film-honey-badger.mp4', v => v.src = V + 'zh/film-honey-badger.mp4');
+    await test('H 同 C，但同时有 6 个背景小片在后台加载（模拟网站首页）', async v => {
+      window.__bg = [];
+      for (const f of ['loop-it', 'loop-operations', 'loop-security', 'svc-network', 'svc-alerts', 'svc-thermal']) {
+        const b = document.createElement('video'); b.muted = true; b.loop = true; b.playsInline = true; b.setAttribute('playsinline', ''); b.preload = 'auto'; b.src = V + f + '.mp4'; b.play().catch(() => {}); window.__bg.push(b);
+      }
+      await sleep(1500);
+      v.src = V + 'film-honey-badger.mp4';
+    });
+    for (const b of window.__bg || []) { b.pause(); b.removeAttribute('src'); b.load(); }
+  }
+  summary('DONE');
+  log('== 测完了 / DONE — 请把整个页面截图发给我', 'h');
+  $('#run').disabled = $('#runr').disabled = false;
+}
+window.__run = run;   // lets a headless harness start the run without a tap
+$('#run').addEventListener('click', () => run('all'));
+$('#runr').addEventListener('click', () => run('renditions'));
+
+// ---- the same steps as the site's own player, with sound, for the original and for every rendition ----
+const d = $('#d'), dv = $('#dv');
+function openReal(src, trk) {
+  $('#dmsg').textContent = '加载中… ' + src;
+  dv.muted = false;
+  dv.onerror = () => { const e = dv.error; $('#dmsg').textContent = `ERROR code=${e && e.code} message="${e && e.message}" readyState=${dv.readyState} network=${dv.networkState} src=${dv.currentSrc}`; };
+  dv.onplaying = () => { $('#dmsg').textContent = '✅ 在播放 t=' + dv.currentTime.toFixed(1) + ' · ' + dv.currentSrc; };
+  dv.src = src;
+  for (const t of dv.querySelectorAll('track')) t.remove();
+  addTracks(dv, trk || 'film-honey-badger');
+  d.showModal();
+  const p = dv.play(); if (p) p.catch(e => { $('#dmsg').textContent = 'play() refused: ' + e.name + ' ' + e.message; });
+}
+for (const f of FILES.slice(1)) {
+  if (f.k === 'R8') continue;
+  const b = document.createElement('button'); b.className = 'alt sm'; b.textContent = f.k; b.dataset.src = f.src; b.dataset.trk = 'film-honey-badger'; b.title = f.n;
+  $('#realbtns').append(b);
+}
+document.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', () => openReal(b.dataset.src, b.dataset.trk)));
+$('#dclose').addEventListener('click', () => { dv.pause(); dv.removeAttribute('src'); dv.load(); d.close(); });
+</script>
+</body>
+</html>
