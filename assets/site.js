@@ -212,36 +212,55 @@ $$('.reel video').forEach(v => caption(v, v.getAttribute('src')));
 /* ---- video theater ---- */
 const theater = $('.theater');
 const screen = $('video', theater);
-/* A phone can fail to start a film (a connection that dropped, or pieces of an older copy it kept from before an update).
-   It tries once more under a fresh address, from where it stopped; if that fails too, the visitor is told and can open the file itself. */
+/* A phone can fail to start a film. Every failure is written down (code, message, ready and network state) the moment it
+   happens, because starting the film again wipes video.error. What follows each failure:
+     1st  every other video on the page is unloaded (a paused video still holds its decoder on a phone), then the film
+          starts again under a fresh address, from where it stopped;
+     2nd  the button's data-alt film (a more conservative copy of it), if it has one;
+     then the visitor is told, with the file to open by itself and the codes, so a screenshot says what happened. */
 const note = document.createElement('p');
 note.className = 'theater-note'; note.hidden = true; theater.append(note);
-let current = '', retried = false;
+let current = '', alt = '', failed = [], playFail = '';
+const fresh = url => `${url}${url.includes('?') ? '&' : '?'}r=${Date.now()}`;
+const unload = () => $$('video').forEach(v => {
+  // only videos that hold something: calling load() on a preload="none" one would make it fetch itself in full when its address comes back
+  if (v === screen || !v.getAttribute('src') || !v.readyState) return;
+  v.dataset.src = v.getAttribute('src'); v.pause(); v.removeAttribute('src'); v.load();
+});
+const reload = () => $$('video[data-src]').forEach(v => { v.src = v.dataset.src; v.removeAttribute('data-src'); });
+const start = (url, at = 0) => {
+  screen.src = url;
+  if (at) screen.addEventListener('loadedmetadata', () => { screen.currentTime = at; }, { once: true });
+  const p = screen.play();
+  if (p) p.catch(e => { if (e.name !== 'AbortError') playFail = `${e.name}: ${e.message}`; });
+};
+const again = [
+  at => { unload(); start(fresh(current), at); return true; },
+  at => !!alt && (start(fresh(alt), at), true),
+];
 screen.addEventListener('error', () => {
   if (!theater.open || !current) return;
-  if (!retried) {
-    retried = true;
-    const at = screen.currentTime;
-    screen.src = `${current}${current.includes('?') ? '&' : '?'}r=${Date.now()}`;
-    if (at) screen.addEventListener('loadedmetadata', () => { screen.currentTime = at; }, { once: true });
-    play(screen);
-    return;
-  }
+  const e = screen.error, at = screen.currentTime;
+  failed.push(`${failed.length + 1}: code ${e ? e.code : '?'}${e && e.message ? ` "${e.message}"` : ''}, ready ${screen.readyState}, net ${screen.networkState}, at ${at.toFixed(1)}s, ` +
+    `${$$('video').filter(v => v !== screen && v.readyState > 0).length} other videos loaded`);
+  if (again[failed.length - 1]?.(at)) return;
   const link = document.createElement('a');
   link.href = current; link.target = '_blank'; link.rel = 'noopener'; link.textContent = L('Open the film file');
-  note.replaceChildren(`${L('This film could not be loaded.')} `, link);
+  const why = document.createElement('small');
+  why.style.cssText = 'display:block;margin-top:.5rem;opacity:.6;font-size:.72rem;line-height:1.4';
+  why.textContent = [...failed, playFail && `play(): ${playFail}`].join(' | ');
+  note.replaceChildren(`${L('This film could not be loaded.')} `, link, why);
   note.hidden = false;
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-film]');
   if (!b) return;
   theater.setAttribute('aria-label', b.dataset.title || L('Video'));
-  current = b.dataset.film; retried = false; note.hidden = true;
-  screen.src = current;
-  caption(screen, b.dataset.film);
+  current = b.dataset.film; alt = b.dataset.alt || ''; failed = []; playFail = ''; note.hidden = true;
+  caption(screen, current);
   $$('video').forEach(v => v !== screen && v.pause());
   theater.showModal();
-  play(screen);
+  start(current);                       // only now: the film starts loading in a player that is on screen
 });
 // a choice made in the player's own captions menu counts too
 screen.textTracks.addEventListener('change', () => {
@@ -254,7 +273,9 @@ const shut = () => theater.close();
 $('.theater-close').addEventListener('click', shut);
 theater.addEventListener('click', e => { if (e.target === theater) shut(); });
 theater.addEventListener('close', () => {
+  if (theater.open) return;             // close fires as a task of its own: a film opened since then must not be cut off by it
   screen.pause(); $$('track', screen).forEach(t => t.remove()); screen.removeAttribute('src'); screen.load();
+  reload();
   $$('video[data-loop], .slide.on').forEach(v => { const r = v.getBoundingClientRect(); if (!still && r.bottom > 0 && r.top < innerHeight) play(v); });
 });
 
