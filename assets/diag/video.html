@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Video test</title>
+<style>
+  body{margin:0;padding:16px 16px 80px;background:#000;color:#eee;font:15px/1.45 -apple-system,system-ui,sans-serif}
+  h1{font-size:20px;margin:0 0 6px} h2{font-size:16px;margin:22px 0 6px;color:#f5a623}
+  p{margin:6px 0;color:#bbb}
+  button{font-size:18px;padding:13px 18px;margin:6px 6px 6px 0;border-radius:12px;border:0;background:#f5a623;color:#000;font-weight:700}
+  button.alt{background:#333;color:#fff}
+  #log div{font:12.5px/1.45 ui-monospace,Menlo,monospace;word-break:break-word;margin:0 0 3px}
+  #log .ev{color:#888;margin-bottom:9px}
+  #log .h{color:#f5a623;margin-top:12px;font-weight:700}
+  video{width:100%;max-height:120px;background:#222;display:block;margin:6px 0}
+  dialog{padding:0;border:0;background:#000;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0}
+  dialog video{width:100%;max-height:none;height:70%}
+  #dmsg{position:absolute;left:12px;right:12px;bottom:70px;font:13px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.8);padding:8px;word-break:break-word}
+  #dclose{position:absolute;top:12px;right:12px}
+</style>
+</head>
+<body>
+<h1>Video test / 视频测试</h1>
+<p>1) 点下面橙色按钮，等它跑完（最多约 2 分钟，别锁屏、别切到别的 App）。 2) 整页截图发给我。</p>
+<p><button id="run">开始测试 / Run test</button></p>
+<div id="stage"></div>
+<div id="log"></div>
+
+<h2>真实流程（和网站里一样）</h2>
+<p>测完上面的以后，再点这两个，看看会怎样，把结果也截图：</p>
+<p><button class="alt" data-real="film-honey-badger">打开 Honey Badger 片子</button><button class="alt" data-real="film-wolvy">打开 Wolvy 片子</button></p>
+<dialog id="d"><video id="dv" controls playsinline preload="none"></video><div id="dmsg"></div><button id="dclose" class="alt">✕</button></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const log = (s, cls) => { const d = document.createElement('div'); d.textContent = s; if (cls) d.className = cls; $('#log').append(d); return d; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const V = '../video/';
+
+// ---- who is asking ----
+function device() {
+  log('== 设备 / device', 'h');
+  log('UA: ' + navigator.userAgent);
+  log(`screen ${screen.width}x${screen.height} @${devicePixelRatio}x · viewport ${innerWidth}x${innerHeight} · cores ${navigator.hardwareConcurrency}`);
+  log('connection: ' + (navigator.connection ? `${navigator.connection.effectiveType} saveData=${navigator.connection.saveData}` : 'n/a (normal on iPhone)'));
+  log('page: ' + location.href + ' · online=' + navigator.onLine + ' · reducedMotion=' + matchMedia('(prefers-reduced-motion: reduce)').matches);
+  log('== canPlayType（手机自己说它能播什么）', 'h');
+  const v = document.createElement('video');
+  for (const t of [
+    'video/mp4', 'video/mp4; codecs="avc1.64001f, mp4a.40.2"', 'video/mp4; codecs="avc1.4d401f, mp4a.40.2"',
+    'video/mp4; codecs="avc1.42e01e, mp4a.40.2"', 'video/mp4; codecs="avc1.640028, mp4a.40.2"', 'video/mp4; codecs="avc1.64001f"', 'video/mp4; codecs="mp4a.40.2"',
+    'application/vnd.apple.mpegurl', 'video/webm',
+  ]) log(`${t}  →  "${v.canPlayType(t)}"`);
+}
+
+// ---- the network, without any video element ----
+async function network() {
+  log('== 网络层（fetch，不用视频元素）', 'h');
+  for (const f of ['film-honey-badger.mp4', 'film-wolvy.mp4']) {
+    try {
+      const t0 = performance.now();
+      const r = await fetch(V + f, { headers: { Range: 'bytes=0-1' }, cache: 'no-store' });
+      const b = await r.arrayBuffer();
+      const h = n => r.headers.get(n);
+      log(`${f} bytes=0-1 → ${r.status} got ${b.byteLength}B · type=${h('content-type')} range=${h('content-range')} accept-ranges=${h('accept-ranges')} etag=${h('etag')} encoding=${h('content-encoding')} · ${Math.round(performance.now() - t0)}ms`);
+    } catch (e) { log(`${f} fetch FAILED: ${e}`, 'bad'); }
+  }
+  try {
+    const t0 = performance.now();
+    const r = await fetch(V + 'film-honey-badger.mp4?x=' + Date.now(), { cache: 'no-store' });
+    const b = await r.blob();
+    log(`整片下载 film-honey-badger.mp4: ${r.status} ${b.size}B（应为 12218996）type=${b.type} 用时 ${Math.round(performance.now() - t0)}ms`);
+    window.__blob = b;
+  } catch (e) { log('整片下载失败: ' + e, 'bad'); }
+}
+
+// ---- one video element, one source ----
+async function test(name, setup, opts = {}) {
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.controls = true;
+  $('#stage').append(v);
+  const t0 = performance.now(), ev = [];
+  for (const e of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'error', 'stalled', 'suspend', 'abort', 'emptied', 'waiting'])
+    v.addEventListener(e, () => ev.push(e + '@' + Math.round(performance.now() - t0)));
+  const res = await new Promise(resolve => {
+    v.addEventListener('loadeddata', () => resolve('LOADED'), { once: true });
+    v.addEventListener('error', () => resolve('ERROR'), { once: true });
+    setTimeout(() => resolve('TIMEOUT'), 25000);
+    setup(v);
+  });
+  let played = '';
+  if (res === 'LOADED') {
+    try { await v.play(); await sleep(2200); played = v.currentTime > 0.6 ? `PLAYS t=${v.currentTime.toFixed(1)}` : `no progress t=${v.currentTime.toFixed(2)}`; }
+    catch (err) { played = 'play() refused: ' + err.name; }
+  }
+  const e = v.error, ok = played.startsWith('PLAYS');
+  log(`${ok ? '✅' : '❌'} ${name}: ${res}${e ? ` code=${e.code} message="${e.message}"` : ''} · readyState=${v.readyState} network=${v.networkState} · ${v.videoWidth}x${v.videoHeight} dur=${isFinite(v.duration) ? v.duration.toFixed(1) : v.duration} ${played}`, ok ? '' : 'bad');
+  log('events: ' + ev.join(' '), 'ev');
+  v.pause(); v.removeAttribute('src'); v.load(); v.remove();
+  return ok;
+}
+
+const addTracks = (v, name) => { for (const c of ['en', 'zh', 'es']) { const t = document.createElement('track'); t.kind = 'captions'; t.srclang = c; t.label = c; t.src = `${V}${name}.${c}.vtt`; v.append(t); } for (const t of v.textTracks) t.mode = t.language === 'en' ? 'showing' : 'disabled'; };
+
+async function run() {
+  $('#run').disabled = true;
+  $('#log').textContent = '';
+  device();
+  await network();
+  log('== 视频元素测试（一次只放一个，静音）', 'h');
+  await test('A 小片 loop-it.mp4（无声，754kbps）', v => v.src = V + 'loop-it.mp4');
+  await test('B 小片 svc-network.mp4（3 秒）', v => v.src = V + 'svc-network.mp4');
+  await test('C 片子 film-honey-badger.mp4（网站里用的，12MB）', v => v.src = V + 'film-honey-badger.mp4');
+  await test('D 同上 + 字幕轨道', v => { v.src = V + 'film-honey-badger.mp4'; addTracks(v, 'film-honey-badger'); });
+  await test('E 同上，但先整片下载再从内存播放（blob）', v => { v.src = URL.createObjectURL(window.__blob); });
+  await test('F film-wolvy.mp4', v => v.src = V + 'film-wolvy.mp4');
+  await test('G zh/film-honey-badger.mp4', v => v.src = V + 'zh/film-honey-badger.mp4');
+  await test('H 同 C，但同时有 6 个背景小片在后台加载（模拟网站首页）', async v => {
+    window.__bg = [];
+    for (const f of ['loop-it', 'loop-operations', 'loop-security', 'svc-network', 'svc-alerts', 'svc-thermal']) {
+      const b = document.createElement('video'); b.muted = true; b.loop = true; b.playsInline = true; b.setAttribute('playsinline', ''); b.preload = 'auto'; b.src = V + f + '.mp4'; b.play().catch(() => {}); window.__bg.push(b);
+    }
+    await sleep(1500);
+    v.src = V + 'film-honey-badger.mp4';
+  });
+  for (const b of window.__bg || []) { b.pause(); b.removeAttribute('src'); b.load(); }
+  log('== 测完了 / DONE — 请把整个页面截图发给我', 'h');
+  $('#run').disabled = false;
+}
+$('#run').addEventListener('click', run);
+
+// ---- the same steps as the site's own player ----
+const d = $('#d'), dv = $('#dv');
+document.querySelectorAll('[data-real]').forEach(b => b.addEventListener('click', () => {
+  const name = b.dataset.real, src = `${V}${name}.mp4`;
+  $('#dmsg').textContent = '加载中…';
+  dv.onerror = () => { const e = dv.error; $('#dmsg').textContent = `ERROR code=${e && e.code} message="${e && e.message}" readyState=${dv.readyState} network=${dv.networkState} src=${dv.currentSrc}`; };
+  dv.onplaying = () => { $('#dmsg').textContent = '✅ 在播放 t=' + dv.currentTime.toFixed(1); };
+  dv.src = src;
+  for (const t of dv.querySelectorAll('track')) t.remove();
+  addTracks(dv, name);
+  d.showModal();
+  const p = dv.play(); if (p) p.catch(e => { $('#dmsg').textContent = 'play() refused: ' + e.name + ' ' + e.message; });
+}));
+$('#dclose').addEventListener('click', () => { dv.pause(); dv.removeAttribute('src'); dv.load(); d.close(); });
+</script>
+</body>
+</html>
