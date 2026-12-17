@@ -10,11 +10,11 @@
 --gut:clamp(1.25rem,5vw,4rem);--bar:104px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{background:var(--bg);color:var(--text);font:300 17px/1.7 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font:400 17px/1.7 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}ul,ol{list-style:none}img,video{max-width:100%;display:block}button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;letter-spacing:-.015em}
 h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
-.kicker{font:600 .74rem/1.4 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:1rem}
+.kicker{font:600 .8rem/1.4 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:1rem}
 :focus-visible{outline:2px solid var(--amber-hi);outline-offset:3px}
 @view-transition{navigation:auto}
 
@@ -32,14 +32,14 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 .bar.solid,.bar.open,.bar:has(.item.open){background:rgba(6,6,8,.95);backdrop-filter:blur(14px);border-color:var(--line)}
 .bar.solid{min-height:76px}.bar.solid .util{display:none}
 .progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,var(--amber),var(--amber-hi));transform-origin:left;transform:scaleX(0)}
-.logo{display:flex;align-items:center;gap:.7rem;flex:none}.logo .mark{height:62px;transition:height .35s}.logo .word{height:40px;transition:height .35s}.bar.solid .logo .mark{height:50px}.bar.solid .logo .word{height:33px}
+.logo{display:flex;align-items:center;gap:.7rem;flex:none}.logo .mark{height:72px;transition:height .35s}.logo .word{height:46px;transition:height .35s}.bar.solid .logo .mark{height:58px}.bar.solid .logo .word{height:38px}
 .bar nav{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
 .bar nav{margin-left:auto}
 .langs{order:3;display:flex;flex:none;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:rgba(6,6,8,.45);font:500 .74rem var(--body)}
 .langs>*{padding:.24rem .58rem;border-radius:999px;line-height:1.3;white-space:nowrap}
 .langs span{background:var(--amber);color:#120d06;font-weight:600}.langs a{color:var(--dim)}.langs a:hover{color:var(--amber)}
-.util{display:flex;gap:1.4rem;align-items:center;font-size:.78rem;color:var(--dim)}
-.util .cta{background:var(--amber);border:0;color:#120d06;padding:.25rem .8rem;font-weight:600;font-size:.78rem}.util a:hover{color:var(--amber)}
+.util{display:flex;gap:1.4rem;align-items:center;font-size:.84rem;color:var(--dim)}
+.util .cta{background:var(--amber);border:0;color:#120d06;padding:.25rem .8rem;font-weight:600;font-size:.84rem}.util a:hover{color:var(--amber)}
 .menu{display:flex;gap:1.7rem}
 .item{display:flex;align-items:center}
 .item>.top{position:relative;font:500 .95rem var(--display);padding:.4rem 0;display:inline-block;white-space:nowrap}
@@ -84,12 +84,12 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 .hero .shade{background:linear-gradient(90deg,rgba(6,6,8,.9) 0%,rgba(6,6,8,.62) 34%,rgba(6,6,8,.08) 68%),linear-gradient(0deg,rgba(6,6,8,.95) 0%,rgba(6,6,8,.3) 26%,transparent 45%)}
 .hero .hud{top:var(--bar);bottom:150px}
 .hero-text{position:relative;margin:0 var(--gut) clamp(1.5rem,10svh,6.25rem);z-index:2}
-.hero-text h1{display:flex;align-items:center;gap:.7rem;font:500 .8rem var(--label);letter-spacing:.34em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-text h1{display:flex;align-items:center;gap:.7rem;font:500 clamp(1rem,1.5vw,1.4rem) var(--label);letter-spacing:.28em;text-transform:uppercase;margin-bottom:1.1rem}
 .led{width:9px;height:9px;background:var(--amber);box-shadow:0 0 14px 2px rgba(242,141,12,.8);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 .chapters{display:grid}.chapter{grid-area:1/1;align-self:end;max-width:46rem;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
 .chapter.on{visibility:visible;opacity:1;transition:opacity .4s .15s}
-.chapter .ltitle{text-shadow:0 4px 40px rgba(0,0,0,.5)}.chapter .lname{font-size:clamp(.9rem,1.2vw,1.1rem)}.chapter .ltype{font-size:clamp(2.3rem,5.6vw,5rem);line-height:1}.chapter .lslogan{font-size:clamp(1.25rem,2.5vw,2.05rem);margin:.55rem 0 1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.chapter .ltitle{text-shadow:0 4px 40px rgba(0,0,0,.5)}.chapter .lname{font-size:clamp(1rem,1.3vw,1.2rem)}.chapter .ltype{font-size:clamp(2.3rem,5.6vw,5rem);line-height:1}.chapter .lslogan{font-size:clamp(1.25rem,2.5vw,2.05rem);margin:.55rem 0 1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
 .chapter .blurb{max-width:34rem;color:#e6ded1}
 .chapter .lname,.chapter .lslogan,.chapter .blurb,.chapter .actions{transform:translateY(20px);opacity:0;transition:transform .7s var(--ease),opacity .6s}
 .chapter.on .lname{transform:none;opacity:1;transition-delay:.1s}.chapter.on .lslogan{transform:none;opacity:1;transition-delay:.3s}.chapter.on .blurb{transform:none;opacity:1;transition-delay:.45s}.chapter.on .actions{transform:none;opacity:1;transition-delay:.6s}
@@ -230,13 +230,13 @@ background:var(--c) 0 0/18px 2px,var(--c) 0 0/2px 18px,var(--c) 100% 0/18px 2px,
 footer{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:1.3rem 2.5rem;padding:4rem var(--gut) 6rem;border-top:1px solid var(--line);font-size:.84rem;color:var(--dim)}
 footer .col>a,footer .col>span{display:block;padding:.2rem 0}footer a:hover{color:var(--amber)}footer .fh{color:var(--text);font:600 .78rem var(--label);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.6rem}footer .col b{display:block;color:var(--text);font:600 .95rem var(--display)}footer .col small{display:block;margin:.1rem 0 0;font-size:.78rem}footer .col>a:has(b){padding:.35rem 0}footer .col .more{margin-top:.5rem;color:var(--amber)}footer .col .cta{color:var(--amber);font-weight:600}footer .brand span{display:block;max-width:22rem}footer small{grid-column:1/-1}
 .skip{position:fixed;left:12px;top:-60px;z-index:60;background:var(--amber);color:#120d06;padding:.7rem 1rem;font:600 .9rem var(--display)}.skip:focus{top:12px}
-footer span{display:block;padding:.15rem 0}footer .logo .mark{height:44px}footer .logo .word{height:28px}footer p{margin:.8rem 0;color:var(--amber);font-family:var(--display)}
+footer span{display:block;padding:.15rem 0}footer .logo .mark{height:52px}footer .logo .word{height:33px}footer p{margin:.8rem 0;color:var(--amber);font-family:var(--display)}
 
 /* ---------- smaller screens ---------- */
 @media (min-width:1261px){.mega::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:1.15rem}}
 @media (max-width:1260px){
  :root{--bar:72px}
- .bar{flex-wrap:wrap;padding-top:.55rem;padding-bottom:.55rem}.bar.solid{min-height:var(--bar)}.logo .mark,.bar.solid .logo .mark{height:48px}.logo .word,.bar.solid .logo .word{height:31px}
+ .bar{flex-wrap:wrap;padding-top:.55rem;padding-bottom:.55rem}.bar.solid{min-height:var(--bar)}.logo .mark,.bar.solid .logo .mark{height:54px}.logo .word,.bar.solid .logo .word{height:35px}
  .langs{order:0;margin-left:auto}.bar nav{margin-left:0}
  .burger{display:block;background:none;border:0;padding:.5rem}.burger i{display:block;width:24px;height:2px;background:var(--text);margin:5px 0;transition:transform .3s var(--ease),opacity .2s}
  .bar.open .burger i:nth-child(1){transform:translateY(7px) rotate(45deg)}.bar.open .burger i:nth-child(2){opacity:0}.bar.open .burger i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
@@ -286,8 +286,8 @@ h1,h2,h3,.statement p{text-wrap:balance}
 @media (min-width:901px) and (max-width:1000px){.tab{grid-template-columns:1fr}.tab b{display:none}.tab span{font-size:.78rem}.tab small{display:none}.hold,.film-btn{padding:.5rem .6rem}}
 /* ---- the language switcher takes room the header did not have before ---- */
 @media (min-width:1261px) and (max-width:1340px){.menu{gap:1.15rem}}
-@media (min-width:1261px) and (max-width:1560px){:lang(es) .menu{gap:.8rem}:lang(es) .item>.top{font-size:.87rem}:lang(es) .caret{margin-left:0;padding:.3rem .15rem}:lang(es) .bar .logo .mark{height:46px}:lang(es) .bar .logo .word{height:30px}}
-@media (max-width:520px){.bar{column-gap:.5rem}.bar .logo{gap:.4rem}.bar .logo .mark,.bar.solid .logo .mark{height:35px}.bar .logo .word,.bar.solid .logo .word{height:22px}.langs>*{padding:.22rem .45rem}.burger{padding:.5rem .15rem}}
+@media (min-width:1261px) and (max-width:1560px){:lang(es) .menu{gap:.8rem}:lang(es) .item>.top{font-size:.87rem}:lang(es) .caret{margin-left:0;padding:.3rem .15rem}:lang(es) .bar .logo .mark{height:54px}:lang(es) .bar .logo .word{height:35px}}
+@media (max-width:520px){.bar{column-gap:.5rem}.bar .logo{gap:.4rem}.bar .logo .mark,.bar.solid .logo .mark{height:clamp(35px,calc((100vw - 205px)/4.4),40px)}.bar .logo .word,.bar.solid .logo .word{height:clamp(22px,calc((100vw - 205px)/6.83),26px)}.langs>*{padding:.22rem .45rem}.burger{padding:.5rem .15rem}}
 @media (max-width:359px){.bar .logo .word,.bar.solid .logo .word{height:19px}.bar .logo .mark,.bar.solid .logo .mark{height:30px}.langs>*{padding:.22rem .34rem}}
 
 /* with the wide header open, the language switch sits on the same line as the menu */
@@ -336,7 +336,7 @@ h1,h2,h3,.statement p{text-wrap:balance}
 .reach li .more{display:flex;margin-top:.9rem}
 
 /* ---------- the client's review, 2026-12-13: first screen, one main action, Solutions menu ---------- */
-.hero-text .offer{max-width:38rem;margin:-.4rem 0 1.3rem;color:#e6ded1;font-size:clamp(.95rem,1.25vw,1.12rem);line-height:1.5}
+.hero-text .offer{max-width:42rem;margin:-.4rem 0 1.3rem;color:#f1eadf;font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.5}
 .util a.cta{display:inline-block}
 /* the three lines side by side, right after the first screen */
 .compare{padding:5.5rem var(--gut) 5rem;border-top:1px solid var(--line)}
@@ -410,7 +410,7 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 .ai-strip svg{grid-row:1/span 2;grid-column:3;width:24px;height:24px;fill:none;stroke:var(--amber);stroke-width:2}.ai-strip:hover .ltype{color:var(--amber-hi)}
 .ai-row{padding:0 var(--gut) 1rem}
 @media (max-width:900px){.goals{grid-template-columns:1fr}.ai-strip{grid-template-columns:minmax(0,1fr) auto}.ai-strip .ltitle{grid-row:auto}.ai-strip svg{grid-row:1/span 3;grid-column:2}}
-@media (max-width:700px){.chapter .ltype{font-size:clamp(1.9rem,8.4vw,2.6rem)}.chapter .lslogan{font-size:1.1rem;margin:.4rem 0 .6rem}.chapter .lname{font-size:.85rem}
+@media (max-width:700px){.chapter .ltype{font-size:clamp(1.9rem,8.4vw,2.6rem)}.chapter .lslogan{font-size:1.1rem;margin:.4rem 0 .6rem}.chapter .lname{font-size:1rem}
  .head .ltype{font-size:clamp(2rem,9vw,2.9rem)}.head .lslogan{font-size:1.15rem}.split{padding:3.5rem var(--gut)}.goal b{font-size:1.5rem}}
 /* the first screen keeps "Built to Empower" and the line under it clear of the header on laptop screens (the title is
    sized by the screen's height too; Spanish kinds of solutions are longer) */
@@ -469,3 +469,5 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 /* final review: Chinese headline keeps each sentence whole, and no one-character last lines in the new blocks */
 :lang(zh) .contrast>h2>span,:lang(zh) .vs>h2>span{display:inline-block}
 .vs td,.moments p,.vs-lines span{text-wrap:pretty}
+/* 2026-12-17: tab labels on wide screens follow the bigger type (the first screen's line tabs) */
+@media (min-width:1151px){.tab span{font-size:1.05rem}.tab small{font-size:.8rem}}
