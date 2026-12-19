@@ -32,7 +32,7 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 .bar.solid,.bar.open,.bar:has(.item.open){background:rgba(6,6,8,.95);backdrop-filter:blur(14px);border-color:var(--line)}
 .bar.solid{min-height:76px}.bar.solid .util{display:none}
 .progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,var(--amber),var(--amber-hi));transform-origin:left;transform:scaleX(0)}
-.logo{display:flex;align-items:center;gap:.7rem;flex:none}.logo .mark{height:72px;transition:height .35s}.logo .word{height:46px;transition:height .35s}.bar.solid .logo .mark{height:58px}.bar.solid .logo .word{height:38px}
+.logo{display:flex;align-items:center;gap:.7rem;flex:none}.logo .mark{height:80px;transition:height .35s}.logo .word{height:51px;transition:height .35s}.bar.solid .logo .mark{height:64px}.bar.solid .logo .word{height:41px}
 .bar nav{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
 .bar nav{margin-left:auto}
 .langs{order:3;display:flex;flex:none;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:rgba(6,6,8,.45);font:500 .74rem var(--body)}
@@ -85,11 +85,13 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 .hero .hud{top:var(--bar);bottom:150px}
 .hero-text{position:relative;margin:0 var(--gut) clamp(1.5rem,10svh,6.25rem);z-index:2}
 .hero-text h1{display:flex;align-items:center;gap:.7rem;font:500 clamp(1rem,1.5vw,1.4rem) var(--label);letter-spacing:.28em;text-transform:uppercase;margin-bottom:1.1rem}
+@media (max-width:700px){.hero-text h1{font-size:clamp(1.05rem,5.3vw,1.35rem);letter-spacing:.2em;text-wrap:balance;align-items:flex-start}.hero-text h1 .led{margin-top:calc(.625em - 4.5px)}:lang(es) .hero-text h1{letter-spacing:.12em}}
+@media (min-width:701px) and (max-width:1023px){.hero-text h1{font-size:1.3rem}}
 .led{width:9px;height:9px;background:var(--amber);box-shadow:0 0 14px 2px rgba(242,141,12,.8);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 .chapters{display:grid}.chapter{grid-area:1/1;align-self:end;max-width:46rem;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
 .chapter.on{visibility:visible;opacity:1;transition:opacity .4s .15s}
-.chapter .ltitle{text-shadow:0 4px 40px rgba(0,0,0,.5)}.chapter .lname{font-size:clamp(1rem,1.3vw,1.2rem)}.chapter .ltype{font-size:clamp(2.3rem,5.6vw,5rem);line-height:1}.chapter .lslogan{font-size:clamp(1.25rem,2.5vw,2.05rem);margin:.55rem 0 1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.chapter .ltitle{text-shadow:0 4px 40px rgba(0,0,0,.5)}.chapter .lname{font-size:clamp(2.3rem,5.6vw,5rem);line-height:1}.chapter .ltype{font-size:clamp(1.25rem,2.5vw,2.05rem);line-height:1.2}.chapter .lslogan{font-size:clamp(1.25rem,2.5vw,2.05rem);margin:.55rem 0 1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
 .chapter .blurb{max-width:34rem;color:#e6ded1}
 .chapter .lname,.chapter .lslogan,.chapter .blurb,.chapter .actions{transform:translateY(20px);opacity:0;transition:transform .7s var(--ease),opacity .6s}
 .chapter.on .lname{transform:none;opacity:1;transition-delay:.1s}.chapter.on .lslogan{transform:none;opacity:1;transition-delay:.3s}.chapter.on .blurb{transform:none;opacity:1;transition-delay:.45s}.chapter.on .actions{transform:none;opacity:1;transition-delay:.6s}
@@ -123,7 +125,7 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 .showcase{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2rem,5vw,5rem);padding:0 var(--gut);border-top:1px solid var(--line)}
 .panel{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:7rem 0 3rem}
 .num{font:700 clamp(3.4rem,7vw,6rem)/1 var(--display);color:transparent;-webkit-text-stroke:1px rgba(242,141,12,.7);margin-bottom:1rem}
-.panel>b{color:var(--amber);font:500 1.15rem var(--display)}.product .ltype{font-size:clamp(1.8rem,3.4vw,2.8rem)}.product .lslogan{font-size:1.15rem;margin-top:.3rem}.panel>p:not(.num):not(.kicker),.product .copy>p:not(.num):not(.lslogan){color:var(--dim);margin:.8rem 0 1.2rem}
+.panel>b{color:var(--amber);font:500 1.15rem var(--display)}.product .lname{font-size:clamp(1.8rem,3.4vw,2.8rem)}.product .ltype{font-size:1.15rem}.product .lslogan{font-size:1.15rem;margin-top:.3rem}.panel>p:not(.num):not(.kicker),.product .copy>p:not(.num):not(.lslogan){color:var(--dim);margin:.8rem 0 1.2rem}
 .feats{border-top:1px solid var(--line)}.feats li{position:relative;padding:.55rem 0 .55rem 1.5rem;border-bottom:1px solid var(--line);font-size:.93rem;transition:padding .25s var(--ease),color .2s}
 .feats li::before{content:"";position:absolute;left:0;top:1.15rem;width:7px;height:7px;background:var(--amber);transition:transform .25s var(--ease)}
 .feats li:hover{padding-left:2rem;color:var(--amber-hi)}.feats li:hover::before{transform:rotate(45deg) scale(1.3)}
@@ -164,7 +166,7 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 .head>.shade{background:linear-gradient(90deg,rgba(6,6,8,.92) 8%,rgba(6,6,8,.6) 48%,rgba(6,6,8,.15)),linear-gradient(0deg,rgba(6,6,8,.92),transparent 55%)}
 .head .hud{top:var(--bar)}
 .head-text{position:relative;max-width:52rem}
-.head h1{font-size:clamp(2.7rem,7vw,6rem);line-height:1}.head .lname{font-size:clamp(1rem,1.5vw,1.3rem)}.head h1.ltitle{font-size:inherit}.head .ltype{font-size:clamp(2.3rem,5.6vw,4.9rem);line-height:1}.head .lslogan{font-size:clamp(1.2rem,2.3vw,1.85rem);margin-top:.6rem}.head .lead{max-width:40rem;margin-top:1.3rem;color:#e6ded1}
+.head h1{font-size:clamp(2.7rem,7vw,6rem);line-height:1}.head .lname{font-size:clamp(2.3rem,5.6vw,4.9rem);line-height:1}.head h1.ltitle{font-size:inherit}.head .ltype{font-size:clamp(1.2rem,2.3vw,1.85rem)}.head .lslogan{font-size:clamp(1.2rem,2.3vw,1.85rem);margin-top:.6rem}.head .lead{max-width:40rem;margin-top:1.3rem;color:#e6ded1}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}.chips li{border:1px solid rgba(242,141,12,.5);padding:.2rem .7rem;font-size:.78rem;background:rgba(6,6,8,.62)}
 .js .head .chips li{animation:chip-in .5s var(--ease) calc(var(--i) * 80ms + .6s) backwards}@keyframes chip-in{from{opacity:0;transform:translateY(10px)}}
 
@@ -230,7 +232,7 @@ background:var(--c) 0 0/18px 2px,var(--c) 0 0/2px 18px,var(--c) 100% 0/18px 2px,
 footer{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:1.3rem 2.5rem;padding:4rem var(--gut) 6rem;border-top:1px solid var(--line);font-size:.84rem;color:var(--dim)}
 footer .col>a,footer .col>span{display:block;padding:.2rem 0}footer a:hover{color:var(--amber)}footer .fh{color:var(--text);font:600 .78rem var(--label);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.6rem}footer .col b{display:block;color:var(--text);font:600 .95rem var(--display)}footer .col small{display:block;margin:.1rem 0 0;font-size:.78rem}footer .col>a:has(b){padding:.35rem 0}footer .col .more{margin-top:.5rem;color:var(--amber)}footer .col .cta{color:var(--amber);font-weight:600}footer .brand span{display:block;max-width:22rem}footer small{grid-column:1/-1}
 .skip{position:fixed;left:12px;top:-60px;z-index:60;background:var(--amber);color:#120d06;padding:.7rem 1rem;font:600 .9rem var(--display)}.skip:focus{top:12px}
-footer span{display:block;padding:.15rem 0}footer .logo .mark{height:52px}footer .logo .word{height:33px}footer p{margin:.8rem 0;color:var(--amber);font-family:var(--display)}
+footer span{display:block;padding:.15rem 0}footer .logo .mark{height:57px}footer .logo .word{height:36px}footer p{margin:.8rem 0;color:var(--amber);font-family:var(--display)}
 
 /* ---------- smaller screens ---------- */
 @media (min-width:1261px){.mega::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:1.15rem}}
@@ -286,9 +288,10 @@ h1,h2,h3,.statement p{text-wrap:balance}
 @media (min-width:901px) and (max-width:1000px){.tab{grid-template-columns:1fr}.tab b{display:none}.tab span{font-size:.78rem}.tab small{display:none}.hold,.film-btn{padding:.5rem .6rem}}
 /* ---- the language switcher takes room the header did not have before ---- */
 @media (min-width:1261px) and (max-width:1340px){.menu{gap:1.15rem}}
-@media (min-width:1261px) and (max-width:1560px){:lang(es) .menu{gap:.8rem}:lang(es) .item>.top{font-size:.87rem}:lang(es) .caret{margin-left:0;padding:.3rem .15rem}:lang(es) .bar .logo .mark{height:54px}:lang(es) .bar .logo .word{height:35px}}
-@media (max-width:520px){.bar{column-gap:.5rem}.bar .logo{gap:.4rem}.bar .logo .mark,.bar.solid .logo .mark{height:clamp(35px,calc((100vw - 205px)/4.4),40px)}.bar .logo .word,.bar.solid .logo .word{height:clamp(22px,calc((100vw - 205px)/6.83),26px)}.langs>*{padding:.22rem .45rem}.burger{padding:.5rem .15rem}}
-@media (max-width:359px){.bar .logo .word,.bar.solid .logo .word{height:19px}.bar .logo .mark,.bar.solid .logo .mark{height:30px}.langs>*{padding:.22rem .34rem}}
+@media (min-width:1261px) and (max-width:1560px){:lang(es) .menu{gap:.8rem}:lang(es) .item>.top{font-size:.87rem}:lang(es) .caret{margin-left:0;padding:.3rem .15rem}}
+@media (max-width:520px){.bar{column-gap:.5rem}.bar .logo{gap:.4rem}.bar .logo .mark,.bar.solid .logo .mark{height:clamp(30px,calc((100vw - 12rem)/4.415),50px)}.bar .logo .word,.bar.solid .logo .word{height:clamp(19px,calc((100vw - 12rem)/6.79),33px)}.langs>*{padding:.22rem .32rem;min-height:26px;position:relative}.langs>*::after{content:"";position:absolute;inset:-10px -1px}.burger{padding:.5rem .15rem}}
+@media (min-width:480px) and (max-width:520px){.langs>*{padding:.22rem .45rem}}
+@media (max-width:359px){.langs>*{padding:.22rem .28rem}}
 
 /* with the wide header open, the language switch sits on the same line as the menu */
 @media (min-width:1261px){.bar:not(.solid) .langs{align-self:flex-end;margin-bottom:.47rem}}
@@ -346,7 +349,7 @@ h1,h2,h3,.statement p{text-wrap:balance}
 .compare .line>*:not(.pic){margin-inline:1.4rem}
 .compare .pic{display:block;aspect-ratio:16/9;overflow:hidden;margin-bottom:1.2rem;border-bottom:1px solid var(--line)}.compare .pic video{width:100%;height:100%;object-fit:cover}
 .compare .num{font-size:2.2rem;margin-bottom:.5rem}
-.compare .lname{font-size:.84rem}.compare .ltype{font-size:1.45rem}.compare .lslogan{font-size:.98rem;margin:.25rem 0 .7rem}
+.compare .lname{font-size:1.45rem}.compare .ltype{font-size:.98rem}.compare .lslogan{font-size:.98rem;margin:.25rem 0 .7rem}
 .compare .line>p:not(.num):not(.lslogan){color:var(--dim);font-size:.93rem;line-height:1.6;margin-bottom:1rem}
 .compare .feats{margin-bottom:1.2rem}.compare .feats li{font-size:.86rem}.compare .more{margin-top:auto}
 .compare>.actions{margin-top:2.2rem}
@@ -355,8 +358,8 @@ h1,h2,h3,.statement p{text-wrap:balance}
 .mega.sols ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
 .mega.sols li{opacity:0;transform:translateY(10px);transition:opacity .3s,transform .35s var(--ease)}.item.open .mega.sols li{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 60ms)}
 .sol{display:flex;flex-direction:column;gap:.15rem;padding-bottom:.4rem}.sol .shotbox{height:118px;overflow:hidden;margin-bottom:.7rem}.sol img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}.sol:hover img{transform:scale(1.06)}
-.sol small{font:500 .64rem var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}.sol b{font:600 1.05rem var(--display)}.sol em{font-style:normal;font-size:.84rem;color:var(--dim)}
-.sol:hover b{color:var(--amber-hi)}
+.sol small{font:600 1.15rem/1.15 var(--display);letter-spacing:0;text-transform:none;color:var(--text)}.sol b{font:500 .88rem var(--display);color:var(--text)}.sol em{font-style:normal;font-size:.88rem;color:var(--amber-hi)}
+.sol:hover small{color:var(--amber-hi)}
 .mega.sols .all{margin-top:1.1rem}
 /* real deployments, when there are any */
 .cases{padding:5.5rem var(--gut);border-top:1px solid var(--line)}.case-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem;margin-top:2rem}
@@ -387,13 +390,13 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
  .theater .cc span{display:none}
 }
 
-/* the business title standard (the second review, items 03, 04, 5.3): the line's name, its kind of solutions (the
-   largest), then its slogan, the same in every place a line is introduced */
+/* the business title standard (the second review, items 03, 04, 5.3): the line's name, its kind of solutions and its
+   slogan, both the same smaller size (the name is the largest), the same in every place a line is introduced */
 .ltitle{display:flex;flex-direction:column;gap:.3rem;font-size:inherit;margin-bottom:0}
-:where(.ltitle) .lname{font:600 .95rem/1.2 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
-:where(.ltitle) .ltype{font-family:var(--display);font-weight:600;line-height:1.05;color:var(--text)}
+:where(.ltitle) .lname{font:600 1.6rem/1.05 var(--display);letter-spacing:0;text-transform:none;color:var(--text)}
+:where(.ltitle) .ltype{font-family:var(--display);font-weight:500;line-height:1.2;color:var(--text)}
 .lslogan{font:500 1.2rem/1.3 var(--display);color:var(--amber-hi)}
-:lang(zh) .ltitle .lname{letter-spacing:.06em}
+:lang(zh) .ltitle .lname{letter-spacing:0}
 /* Honey Badger protects, Wolvy optimizes; warehouse safety from both, in one place (the second review, chapter 03) */
 .split{padding:5rem var(--gut);border-top:1px solid var(--line)}.split>h2{max-width:24ch}
 .goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin:2rem 0 3rem}
@@ -406,16 +409,16 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 .safety a:hover{border-color:rgba(242,141,12,.6);color:var(--amber-hi)}.safety .lname{font:600 .68rem var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
 /* AI Solutions next to the three lines: the AI behind all of them (the second review, item 09) */
 .ai-strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.4rem 2rem;align-items:center;margin-top:1.2rem;padding:1.3rem 1.4rem}
-.ai-strip .ltitle{grid-row:span 2}.ai-strip .ltype{font-size:1.45rem}.ai-strip .lslogan{font-size:1rem}.ai-strip .say{color:var(--dim);font-size:.93rem}
-.ai-strip svg{grid-row:1/span 2;grid-column:3;width:24px;height:24px;fill:none;stroke:var(--amber);stroke-width:2}.ai-strip:hover .ltype{color:var(--amber-hi)}
+.ai-strip .ltitle{grid-row:span 2}.ai-strip .lname{font-size:1.45rem;text-wrap:balance}.ai-strip .ltype{font-size:1rem}.ai-strip .lslogan{font-size:1rem}.ai-strip .say{color:var(--dim);font-size:.93rem}
+.ai-strip svg{grid-row:1/span 2;grid-column:3;width:24px;height:24px;fill:none;stroke:var(--amber);stroke-width:2}.ai-strip:hover .lname{color:var(--amber-hi)}
 .ai-row{padding:0 var(--gut) 1rem}
 @media (max-width:900px){.goals{grid-template-columns:1fr}.ai-strip{grid-template-columns:minmax(0,1fr) auto}.ai-strip .ltitle{grid-row:auto}.ai-strip svg{grid-row:1/span 3;grid-column:2}}
-@media (max-width:700px){.chapter .ltype{font-size:clamp(1.9rem,8.4vw,2.6rem)}.chapter .lslogan{font-size:1.1rem;margin:.4rem 0 .6rem}.chapter .lname{font-size:1rem}
- .head .ltype{font-size:clamp(2rem,9vw,2.9rem)}.head .lslogan{font-size:1.15rem}.split{padding:3.5rem var(--gut)}.goal b{font-size:1.5rem}}
+@media (max-width:700px){.chapter .lname{font-size:clamp(1.9rem,8.4vw,2.6rem)}.chapter .ltype{font-size:1.1rem}.chapter .lslogan{font-size:1.1rem;margin:.4rem 0 .6rem}
+ .head .lname{font-size:clamp(2rem,9vw,2.9rem)}.head .ltype{font-size:1.15rem}.head .lslogan{font-size:1.15rem}.split{padding:3.5rem var(--gut)}.goal b{font-size:1.5rem}}
 /* the first screen keeps "Built to Empower" and the line under it clear of the header on laptop screens (the title is
    sized by the screen's height too; Spanish kinds of solutions are longer) */
-@media (min-width:701px){.chapter .ltype{font-size:clamp(2.3rem,min(5.6vw,8svh),5rem)}:lang(es) .chapter{max-width:56rem}}
-@media (min-width:701px) and (max-height:800px){.chapter .ltype{font-size:clamp(2.1rem,min(5.6vw,6.5svh),5rem)}.chapter .lslogan{margin:.3rem 0 .6rem}.hero-text h1{margin-bottom:.8rem}}
+@media (min-width:701px){.chapter .lname{font-size:clamp(2.3rem,min(5.6vw,8svh),5rem)}:lang(es) .chapter{max-width:56rem}}
+@media (min-width:701px) and (max-height:800px){.chapter .lname{font-size:clamp(2.1rem,min(5.6vw,6.5svh),5rem)}.chapter .lslogan{margin:.3rem 0 .6rem}.hero-text h1{margin-bottom:.8rem}.hero-text{margin-bottom:clamp(1.5rem,6.5svh,6.25rem)}}
 /* passive or proactive (2026-12-14): Home section, the tables on the line pages, Solutions and AI, the Company pull quote.
    Static: the only motion is the existing .reveal, which is already off for reduced motion. */
 .contrast,.vs{padding:3.25rem var(--gut);border-top:1px solid var(--line)}
@@ -439,7 +442,7 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 .contrast .cap{margin:1.8rem 0 .8rem;font:600 .68rem var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
 .vs-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .vs-lines a{display:flex;flex-direction:column;gap:.5rem;height:100%;padding:1.1rem 1.2rem}
-.vs-lines .lname,.vs tbody th .lname{font:600 .72rem var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}.vs-lines i{display:block;color:var(--dim);margin-bottom:.1rem}.vs-lines .p{color:var(--dim);font-size:.9rem}.vs-lines .a{color:var(--text);font-weight:500;font-size:.95rem}
+.vs-lines .lname,.vs tbody th .lname{font:600 1.1rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--text)}.vs-lines .lname{display:block;margin-bottom:.35rem}.vs-lines i{display:block;color:var(--dim);margin-bottom:.1rem}.vs-lines .p{color:var(--dim);font-size:.9rem}.vs-lines .a{color:var(--text);font-weight:500;font-size:.95rem}
 .vs-lines a:hover .lname{color:var(--amber-hi)}
 .contrast .fine,.vs .fine{margin-top:1.2rem;max-width:46rem;font-size:.8rem;line-height:1.5;color:var(--dim)}
 .contrast .actions{align-items:center;gap:1.4rem}
@@ -449,7 +452,7 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 .vs thead th:last-child{color:var(--amber)}.vs thead td{width:13rem;padding:0;border:0}.vs tbody th .lname{white-space:nowrap}
 .vs tbody th,.vs td{padding:1.1rem;vertical-align:top;border-top:1px solid var(--line);text-align:left}
 .vs tbody th{font:600 .74rem var(--label);letter-spacing:.16em;text-transform:uppercase}
-.vs tbody th .lname{display:block}.vs tbody th .ltype{display:block;margin-top:.2rem;font:400 .85rem var(--body);letter-spacing:0;text-transform:none;color:var(--dim)}
+.vs tbody th .lname{display:block}.vs tbody th .ltype{display:block;margin-top:.25rem;font:400 .85rem var(--body);letter-spacing:0;text-transform:none;color:var(--dim)}
 .vs td{font-size:.95rem;line-height:1.55}.vs td.p{color:var(--dim)}
 .vs td.a{color:var(--text);box-shadow:inset 2px 0 var(--amber);background:rgba(242,141,12,.06)}
 .vs .see{margin:1.4rem 0 0}
@@ -471,3 +474,4 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 .vs td,.moments p,.vs-lines span{text-wrap:pretty}
 /* 2026-12-17: tab labels on wide screens follow the bigger type (the first screen's line tabs) */
 @media (min-width:1151px){.tab span{font-size:1.05rem}.tab small{font-size:.8rem}}
+@media (min-width:1261px){html{scroll-padding-top:104px}}

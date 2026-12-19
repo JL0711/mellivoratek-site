@@ -8,7 +8,7 @@
     security: { name: 'Honey Badger', page: 'honey-badger.html', label: L('Security (Honey Badger)', '安防（Honey Badger）', 'Seguridad (Honey Badger)'),
       overview: L('Honey Badger covers AI video monitoring, perimeter alerts, access control and license plate recognition, thermal alerts, voice warnings, and patrol robots and drones.', 'Honey Badger 做 AI 视频监控、周界预警、门禁和车牌识别、热成像预警、语音警示，以及巡逻机器人和无人机。', 'Honey Badger abarca videovigilancia con IA, alertas de perímetro, control de acceso y reconocimiento de placas, alertas térmicas, avisos de voz, y robots y drones de rondín.') },
     operations: { name: 'Wolvy', page: 'wolvy.html', label: L('Operations (Wolvy)', '运营（Wolvy）', 'Operaciones (Wolvy)'),
-      overview: L('Wolvy covers process automation, KPI dashboards, decision support, inventory tracking, stacking safety, EHS and consulting.', 'Wolvy 做流程自动化、运营看板、决策支持、库存追踪、堆放安全、安全生产和方案咨询。', 'Wolvy abarca automatización de procesos, tableros de KPI, apoyo a decisiones, rastreo de inventario, seguridad de estibas, EHS y consultoría.') },
+      overview: L('Wolvy covers process automation, KPI dashboards, decision support, inventory tracking, stacking safety, EHS and consulting.', 'Wolvy 做流程自动化、运营看板、决策支持、库存追踪、堆放安全、EHS（环境、健康与安全）和方案咨询。', 'Wolvy abarca automatización de procesos, tableros de KPI, apoyo a decisiones, rastreo de inventario, seguridad de estibas, EHS y consultoría.') },
     it: { name: 'IT Infrastructure', page: 'it-infrastructure.html', label: L('IT Infrastructure', 'IT Infrastructure', 'IT Infrastructure'),
       overview: L('We plan LANs, 10G fiber, CAT6 and Wi-Fi, MDF / IDF rooms, edge gateways and firewalls, cross-border links and high availability, and we provide 24/7 monitoring and remote support, cybersecurity, automated backup, camera networks, servers and cloud, and day-to-day IT support.', '我们规划局域网、万兆光纤、CAT6 和 Wi-Fi、MDF / IDF 机房、边缘网关和防火墙、跨境连接和高可用，并提供 7×24 小时监控与远程支持、网络安全、自动备份、监控安防网络、服务器与云，以及日常 IT 支持。', 'Planeamos redes LAN, fibra 10G, CAT6 y Wi-Fi, cuartos MDF / IDF, gateways de borde y firewalls, enlaces transfronterizos y alta disponibilidad, y damos monitoreo 24/7 y soporte remoto, ciberseguridad, respaldo automatizado, redes de cámaras, servidores y nube, y soporte de TI diario.') },
   };
@@ -79,18 +79,20 @@
     topic(/\bmdf\b|\bidf\b|server room|机房|机柜|(cuarto|sala) de (servidores|comunicaciones)/i, 'it', 'it-infrastructure.html#server-rooms',
       'We plan and build out MDF / IDF rooms: racks, power, cooling and tidy cabling.', '我们规划和搭建 MDF / IDF 机房：机柜、供电、散热和整齐的布线。', 'Planeamos y montamos cuartos MDF / IDF: racks, energía, enfriamiento y cableado ordenado.'),
     // the scenarios added on 12-08: each answer points at its animation
+    topic(/climb(s|ed|ing)?\b.{0,24}(wall|fence|gate|barrier)|(wall|fence|gate|barrier).{0,24}climb|jump(s|ed|ing)?\b.{0,12}(wall|fence|gate)|trespass|翻墙|翻越|爬墙|翻围墙|翻栏杆|跳墙|salt(a|ar|an|e|ó)\b.{0,12}(muro|valla|cerca|barda|reja)|escalar/i, 'security', 'honey-badger.html#scene-climb',
+      'The camera notices when someone climbs over a wall or a fence. The speaker warns the person on the spot, the manager gets an alert, and the event is saved as a clip with a log.', '摄像头发现有人翻越围墙或栅栏时，现场喇叭当场警示，管理者也会收到提醒，事件连同视频和记录一并保存。', 'La cámara detecta cuando alguien salta un muro o una valla. El altavoz avisa a la persona en el momento, el gerente recibe una alerta y el evento se guarda como clip con su registro.'),
     topic(/smoking|cigar|\bvap(e|ing)\b|抽烟|吸烟|香烟|烟头|fumar|fumando|cigarr/i, 'security', 'honey-badger.html#scene-smoking',
-      'The camera spots someone smoking in a no-smoking area. The speaker responds, the manager gets an alert, and the event is logged with a snapshot.', '摄像头发现有人在禁烟区抽烟，现场喇叭当场提醒，管理者也会收到通知，事件连同截图一起存档。', 'La cámara detecta a alguien fumando en una zona prohibida. El altavoz responde, el gerente recibe una alerta y el evento queda registrado con una imagen.'),
+      'The camera spots someone smoking in a no-smoking area. The speaker responds, the manager gets an alert, and the event is logged with a snapshot.', '摄像头发现有人在禁烟区抽烟，现场喇叭会发出提醒，管理者也会收到通知，事件连同截图一起存档。', 'La cámara detecta a alguien fumando en una zona prohibida. El altavoz responde, el gerente recibe una alerta y el evento queda registrado con una imagen.'),
     topic(/speed|too fast|forklift|\bmph\b|超速|车速|限速|叉车|开太快|velocidad|demasiado r[aá]pido|montacargas/i, 'security', 'honey-badger.html#scene-speed',
-      'Cameras measure how fast forklifts, people and cars are moving. Anyone over the limit hears the speaker, and the manager is told.', '摄像头测量叉车、人员和外来车辆的速度。超速时，现场喇叭会发出警示，管理者也会收到通知。', 'Las cámaras miden la velocidad de montacargas, personas y autos. Quien pase el límite escucha el altavoz, y se avisa al gerente.'),
+      'Cameras measure how fast forklifts, people and cars are moving. Anyone over the limit hears the speaker, and the manager is told.', '摄像头测量叉车、人员和汽车的速度。超速时，现场喇叭会发出警示，管理者也会收到通知。', 'Las cámaras miden la velocidad de montacargas, personas y autos. Quien pase el límite escucha el altavoz, y se avisa al gerente.'),
     topic(/attendance|clock.?in|time ?clock|face.{0,12}(door|unlock|entry)|unlock|考勤|打卡|刷脸|人脸门禁|开门记录|asistencia|fichar|checador|reloj checador/i, 'security', 'honey-badger.html#scene-access',
       'Staff open the door with a face, a card or a code. Every entry is logged, unknown faces stay locked out and the manager is told, and the arrival times become the attendance sheet.', '员工刷脸、刷卡或输密码开门，每次开门都有记录；陌生人门不开并通知管理者；到岗时间自动汇总成考勤表。', 'El personal abre con el rostro, una tarjeta o un código. Cada entrada se registra, los rostros desconocidos se quedan afuera y se avisa al responsable, y las horas de llegada forman la hoja de asistencia.'),
     topic(/helmet|hard ?hat|safety vest|hi.?vis|\bppe\b|safety gear|安全帽|背心|反光衣|劳保|casco|chaleco|equipo de (protecci|seguridad)/i, 'operations', 'wolvy.html#scene-ppe',
       'Cameras check helmets and safety vests at the edge of the work area. Anyone missing one hears a reminder on the spot, and the supervisor is told.', '摄像头在作业区入口检查安全帽和安全背心，缺哪样当场语音提醒，并通知安全主管。', 'Las cámaras revisan casco y chaleco a la entrada del área de trabajo. A quien le falte algo se le avisa en el momento, y se informa al supervisor.'),
     topic(/tarp|tarpaulin|\bcovers?\b.{0,12}goods|goods.{0,12}cover|防水布|篷布|苫布|雨布|盖好|\blonas?\b/i, 'operations', 'wolvy.html#scene-tarp',
-      'Cameras check that goods stored outside are fully covered. If a sheet comes loose, the yard speaker and the supervisor are told before the rain gets in.', '摄像头检查室外货物有没有被防水布盖严；布一松开，现场喇叭和主管同时收到提醒，赶在下雨之前处理。', 'Las cámaras revisan que la mercancía al aire libre esté bien cubierta. Si una lona se suelta, se avisa por el altavoz y al supervisor antes de que entre la lluvia.'),
+      'Cameras check that goods stored outside are fully covered. If a sheet comes loose, the yard speaker and the supervisor are told before the rain gets in.', '摄像头检查室外货物是否被防水布完整盖住。如果有一块布松开，会在雨水进来之前，由货场喇叭播报提醒，并通知主管。', 'Las cámaras revisan que la mercancía al aire libre esté bien cubierta. Si una lona se suelta, se avisa por el altavoz y al supervisor antes de que entre la lluvia.'),
     topic(/\bdocks?\b|loading bay|truck driver|which door|月台|装卸口|卸货口|卡车司机|调度|\bandenes\b|\band[eé]n\b|conductor/i, 'operations', 'wolvy.html#scene-dock',
-      'The cameras at every dock come together on one screen. When a dock is free, the next driver gets the number by phone, and the yard sign and speaker say the same.', '所有月台的摄像头画面汇总到一块屏幕，哪个月台空出来，下一位司机手机上就收到月台号，场内显示屏和喇叭同步提示。', 'Las cámaras de todos los andenes se reúnen en una pantalla. Cuando uno queda libre, el siguiente conductor recibe el número en su teléfono, y el letrero y el altavoz del patio dicen lo mismo.'),
+      'The cameras at every dock come together on one screen. When a dock is free, the next driver gets the number by phone, and the yard sign and speaker say the same.', '所有月台的摄像头画面汇总到一块屏幕，哪个月台空出来，下一位司机的手机会收到月台号，货场显示屏和喇叭也给出同样的提示。', 'Las cámaras de todos los andenes se reúnen en una pantalla. Cuando uno queda libre, el siguiente conductor recibe el número en su teléfono, y el letrero y el altavoz del patio dicen lo mismo.'),
     topic(/\bfell\b|\bfall(s|en)?\b|slipp|person down|man down|what.{0,12}(doing|happening)|摔倒|跌倒|倒地|人员行为|在干什么|ca[ií]da|se cay[oó]|qu[eé] (est[aá]n )?haciendo/i, 'operations', 'wolvy.html#scene-activity',
       'The camera sees people and AI describes what they are doing. If someone falls, the speaker responds and the shift supervisor is alerted, and every event can be searched later.', '摄像头看到人，AI 说明他们在做什么；有人摔倒，现场喇叭提醒并通知当班主管，所有事件之后都能搜索。', 'La cámara ve a las personas y la IA describe lo que hacen. Si alguien cae, el altavoz responde y se alerta al supervisor del turno, y cada evento se puede buscar después.'),
     topic(/evidence|footage|recording|playback|search.*video|damage|vandal|取证|录像|回放|证据|破坏|evidencia|grabaci[oó]n|grabaciones|da[ñn]o|vandal/i, 'security', 'honey-badger.html#scene-evidence',
@@ -104,9 +106,9 @@
     topic(/robotic arm|warehouse robot|handling robot|picking|\bagv\b|\bamr\b|搬运|分拣|仓储机器人|机械臂|brazo rob[oó]tico|robots? de almac[eé]n|surtido de pedidos/i, 'operations', 'wolvy.html#robotics',
       'We look at where robotics and automation can take over repetitive handling work, and build around your process.', '看哪些重复的搬运和分拣可以交给机器人和自动化，再按您的流程做开发。', 'Vemos en qué tareas repetitivas de manejo pueden entrar la robótica y la automatización, y desarrollamos alrededor de su proceso.'),
     topic(/robot|drone|patrol|机器人|无人机|巡逻|dron|rond[ií]n|patrulla/i, 'security', 'honey-badger.html#scene-patrol',
-      'Mobile patrols and AI detection help monitor the site and extend coverage beyond fixed cameras.', '移动巡逻加 AI 识别，覆盖固定摄像头看不到的地方。', 'Los rondines móviles y la detección con IA vigilan el sitio y amplían la cobertura más allá de las cámaras fijas.'),
+      'Mobile patrols and AI detection help monitor the site and extend coverage beyond fixed cameras.', '移动巡检加 AI 识别，覆盖固定摄像头看不到的地方。', 'Los rondines móviles y la detección con IA vigilan el sitio y amplían la cobertura más allá de las cámaras fijas.'),
     topic(/thermal|temperature|\bfire(?!wall)|overheat|\bheat\b|smoke|热成像|温度|测温|火灾|起火|着火|火情|火警|烟|t[eé]rmic|temperatura|incendio|\bfuego\b|\bhumo\b/i, 'security', 'honey-badger.html#thermal',
-      'Thermal imaging monitors temperatures in hazardous-material storage and supports very early warning of fire risks in 3PL warehouses.', '热成像监测危险品库区温度，对第三方仓库的火情做极早期预警。', 'La imagen térmica vigila temperaturas en almacenes de materiales peligrosos y apoya la alerta muy temprana de incendio en bodegas 3PL.'),
+      'Thermal imaging monitors temperatures in hazardous-material storage and supports very early warning of fire risks in 3PL warehouses.', '热成像监测危险品库区的温度，支持第三方物流（3PL）仓库对火灾风险的极早期预警。', 'La imagen térmica vigila temperaturas en almacenes de materiales peligrosos y apoya la alerta muy temprana de incendio en bodegas 3PL.'),
     topic(/(employee|staff|worker|workforce).*(analy|behavio|productiv|activity|work)|analytics|productivity|人员分析|员工.{0,6}(分析|工作|行为)|工作情况|工位|在岗|(empleados|personal|trabajadores).{0,18}(an[aá]lisis|conducta|productiv|trabajo)|an[aá]lisis.{0,14}(empleados|personal)|productividad|por estaci[oó]n/i, 'operations', 'wolvy.html#scene-analytics',
       'AI can count work per station, compare it with a benchmark and show it on a dashboard. Tell staff about it before using it.', 'AI 可以按工位统计工作量、和基准对比，并在看板上显示。使用前要告知员工。', 'La IA puede contar el trabajo por estación, compararlo con una referencia y mostrarlo en un tablero. Avise al personal antes de usarlo.'),
     topic(/inventory|\bstock\b|cycle count|check.?out|盘点|库存|出入库|领用|inventario|existencias|conteo c[ií]clico/i, 'operations', 'wolvy.html#scene-inventory',
@@ -114,11 +116,11 @@
     topic(/decision|forecast|决策|预测|decisi[oó]n|decisiones|pron[oó]stico|predic/i, 'operations', 'wolvy.html#scene-decision',
       'Signals are compared with your benchmarks, anomalies stand out, and you get a suggestion. The decision stays with you.', '各类数据和您的基准对比，异常会标出来并给出建议，决定权在您手里。', 'Las señales se comparan con sus referencias, las anomalías resaltan y usted recibe una sugerencia. La decisión sigue siendo suya.'),
     topic(/stack|\bracks?\b|\bshel(f|ves|ving)\b|collapse|leaning|堆|货架|坍塌|倒塌|estiba|apilad|estanter|derrumbe|colapso/i, 'operations', 'wolvy.html#stacking-safety',
-      'AI vision helps detect improper stacking, leaning loads and potential collapse risks.', 'AI 视觉帮助发现违规堆放、货物倾斜和坍塌风险。', 'La visión artificial ayuda a detectar apilamientos incorrectos, cargas inclinadas y posibles riesgos de derrumbe.'),
+      'AI vision helps detect improper stacking, leaning loads and potential collapse risks.', 'AI 视觉帮助发现违规堆放、货物倾斜和潜在坍塌风险。', 'La visión artificial ayuda a detectar apilamientos incorrectos, cargas inclinadas y posibles riesgos de derrumbe.'),
     topic(/consult|solution design|assessment|咨询|方案设计|规划方案|consultor|asesor[ií]a|dise[ñn]o de soluci/i, 'operations', 'wolvy.html#consulting',
       'We design tailored solutions based on site needs: requirements analysis, network and systems planning, device integration and ongoing technical support.', '按现场需求做方案：需求分析、网络和系统规划、设备集成、持续技术支持。', 'Diseñamos soluciones a la medida del sitio: análisis de requisitos, planeación de red y sistemas, integración de equipos y soporte técnico continuo.'),
     topic(/dashboard|\bkpi|performance|quickbooks|automat|\behs\b|loss prevention|看板|绩效|报表|自动化|安全生产|损耗|tablero|indicadores|desempe[ñn]o|automatiza|p[eé]rdidas/i, 'operations', 'wolvy.html',
-      'Wolvy supports process automation, KPI dashboards, inventory tracking and EHS and loss-prevention work in warehouses and factories.', 'Wolvy 做流程自动化、运营看板、库存追踪，以及仓库和工厂的安全与损耗管理。', 'Wolvy apoya la automatización de procesos, los tableros de KPI, el rastreo de inventario y el trabajo de EHS y prevención de pérdidas en almacenes y fábricas.'),
+      'Wolvy supports process automation, KPI dashboards, inventory tracking and EHS and loss-prevention work in warehouses and factories.', 'Wolvy 做流程自动化、运营看板、库存追踪，以及仓库和工厂的 EHS 与损耗风控。', 'Wolvy apoya la automatización de procesos, los tableros de KPI, el rastreo de inventario y el trabajo de EHS y prevención de pérdidas en almacenes y fábricas.'),
     topic(/tailgat|who.*(entrance|came in)|visitor log|进出记录|访客|门口有谁|qui[eé]n (entr|lleg|est[aá] en la entrada)|registro de (visitas|entradas)|visitantes/i, 'security', 'honey-badger.html#scene-entrance',
       'The entrance stays in view, each person is detected, arrivals are logged and the footage is ready to review.', '入口持续在画面里，每个人都被识别，到访有记录，录像随时可以回看。', 'La entrada se mantiene a la vista, cada persona se detecta, las llegadas se registran y la grabación queda lista para revisar.'),
     topic(/parked car|car break|loiter|around (the |a )?(car|vehicle)|砸车|车辆周围|停车场.*(靠近|徘徊)|徘徊|(auto|coche|carro|veh[ií]culo) estacionado|merode|alrededor del? (un )?(auto|coche|carro|veh[ií]culo)/i, 'security', 'honey-badger.html#scene-vehicle',
@@ -181,22 +183,32 @@
 
   /* ---- reading free text ---- */
   const WORDS = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
+  const ZH_NUMERAL = '[一二两三四五六七八九]?十[一二三四五六七八九]?|[一二两三四五六七八九]';
+  function numeral(w) {   // 24, 十二, 二十四, dos
+    w = w.toLowerCase();
+    if (WORDS[w]) return WORDS[w];
+    if (/十/.test(w)) { const [a, b] = w.split('十'); return (a ? WORDS[a] : 1) * 10 + (b ? WORDS[b] : 0); }
+    return parseInt(w.replace(/,/g, ''), 10);
+  }
+  // a numeral inside a longer word is not a count: 统一门禁, 几十个, 一百二十个, 第二个 (no lookbehind: older iPhones lack it)
   function number(text, unit) {
-    const m = text.match(new RegExp(`(\\d[\\d,]*|[一二两三四五六七八九十]|\\b(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\\b)\\s*(?:个|台|道|名|位)?\\s*(?:${unit})`, 'i'));
+    const m = text.match(new RegExp(`(?:^|[^统唯同第几百千万一二两三四五六七八九十])(\\d[\\d,]*|[一二两三四五六七八九]?十[一二三四五六七八九]?|[一二两三四五六七八九]|\\b(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\\b)\\s*(?:个|台|道|名|位)?\\s*(?:${unit})`, 'i'));
     if (!m) return null;
-    return WORDS[m[1].toLowerCase()] || parseInt(m[1].replace(/,/g, ''), 10);
+    return numeral(m[1]);
   }
   function read(s, text) {
     const got = [];
-    for (const [key, unit] of [['cameras', 'cameras?|cams?|摄像头|监控点|摄像机|c[aá]maras?'], ['doors', 'doors?|门禁|扇门|门|puertas?'], ['gates', 'gates?|entrances?|出入口|道闸|车道|entradas?|portones|port[oó]n'], ['users', 'users?|people|employees?|staff|seats?|人|员工|usuarios?|personas?|empleados?']]) {
+    for (const [key, unit] of [['cameras', 'cameras?|cams?|摄像头|监控点|摄像机|c[aá]maras?'], ['doors', 'doors?|门禁|扇门|门(?![店面])|puertas?'], ['gates', 'gates?|entrances?|出入口|道闸|车道|entradas?|portones|port[oó]n'], ['users', 'users?|people|employees?|staff|seats?|人(?![民脸像])|员工|usuarios?|personas?|empleados?']]) {
       const n = number(text, unit);
       if (n !== null) { s.qty[key] = n; got.push(key); }
     }
     for (const [key, v] of Object.entries(INDUSTRY)) if (v.re.test(text)) { s.industry = key; got.push('industry'); break; }
-    const ft = text.match(/([\d,]+)\s*(k)?\s*(sq\.? ?ft|square feet|sf\b|pies cuadrados|pies²|ft²)/i), m2 = text.match(/([\d,]+)\s*(平米|平方米|平方|m2|m²|㎡|metros cuadrados)/i);
+    const ft = text.match(/(\d[\d,]*(?:\.\d+)?)\s*(k|万)?\s*(sq\.? ?ft|square feet|sf\b|pies cuadrados|pies²|ft²|平方英尺|平方英呎)/i),
+          // 平方英尺 is square feet (ft above); 万 is ten thousand (2万平米); a bare 平 is common (300平) but not 平台 / 平安 / 平均 / 平行 / 平面 / 平时 / 平稳 / 平板 / 平衡
+          m2 = text.match(/(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*(平米|平方米|平方(?!英)|平(?![台安均行面时稳方板衡])|m2|m²|㎡|metros cuadrados)/i);
     let area = null;
-    if (ft) area = parseInt(ft[1].replace(/,/g, ''), 10) * (ft[2] ? 1000 : 1);
-    else if (m2) area = parseInt(m2[1].replace(/,/g, ''), 10) * 10.76;
+    if (ft) area = parseFloat(ft[1].replace(/,/g, '')) * (ft[2] ? (ft[2] === '万' ? 10000 : 1000) : 1);
+    else if (m2) area = parseFloat(m2[1].replace(/,/g, '')) * (m2[2] ? 10000 : 1) * (s.lang === 'zh' ? 10 : 10.76);  // the zh bands are 1,000 / 5,000 / 15,000 平米: compare with those
     if (area !== null) { s.size = area < 10000 ? 's' : area <= 50000 ? 'm' : area <= 150000 ? 'l' : 'xl'; got.push('size'); }
     const lineRe = {
       security: /secur|camera|access control|alarm|surveillance|honey|安防|监控|门禁|报警|seguridad|c[aá]mara|control de acceso|alarma|vigilancia/i,
@@ -256,28 +268,29 @@
   const money = v => '$' + v.toLocaleString('en-US');
   const range = r => (r[1] ? `${money(r[0])}–${money(r[1])}` : '');
 
+  const colon = lang => (lang === 'zh' ? '：' : ': '), comma = lang => (lang === 'zh' ? '、' : ', ');  // a Chinese list reads 甲、乙; a label 业务：安防
   function facts(s) {
     const w = (en, zh, es) => L(en, zh, es)[s.lang];
     const out = [];
-    out.push([w('Areas', '业务', 'Áreas'), s.lines.map(k => LINES[k].label[s.lang]).join(', ') || '—']);
+    out.push([w('Areas', '业务', 'Áreas'), s.lines.map(k => LINES[k].label[s.lang]).join(comma(s.lang)) || '—']);
     out.push([w('Site', '场地', 'Sitio'), s.industry ? INDUSTRY[s.industry].label[s.lang] : w('Not sure', '未定', 'Por definir')]);
     out.push([w('Size', '面积', 'Tamaño'), s.size ? SIZE[s.size][s.lang] : w('Not sure', '未定', 'Por definir')]);
     const names = { cameras: L('Cameras', '摄像头', 'Cámaras'), doors: L('Access doors', '门禁', 'Puertas con acceso'), gates: L('Vehicle entrances', '车辆出入口', 'Entradas de vehículos'), users: L('Network users', '用网人数', 'Usuarios de la red') };
     for (const [k, label] of Object.entries(names)) if (s.qty[k] !== undefined) out.push([label[s.lang], String(s.qty[k])]);
     for (const line of s.lines) {
       const wanted = Object.entries(NEEDS[line]).filter(([k]) => s.needs[k]).map(([, [label]]) => label[s.lang]);
-      if (wanted.length) out.push([LINES[line].name, wanted.join(', ')]);
+      if (wanted.length) out.push([LINES[line].name, wanted.join(comma(s.lang))]);
     }
     return out;
   }
   function summary(s, contact = {}) {
     const w = (en, zh, es) => L(en, zh, es)[s.lang];
     const lines = [w('Website quote request', '网站询价单', 'Solicitud de cotización desde el sitio web'), ''];
-    for (const [k, v] of facts(s)) lines.push(`${k}: ${v}`);
+    for (const [k, v] of facts(s)) lines.push(`${k}${colon(s.lang)}${v}`);
     const est = estimate(s);
-    if (est) lines.push('', `${w('Estimate (one-time)', '估价（一次性）', 'Estimado (único)')}: ${range(est.once) || money(0)}`, `${w('Monthly', '每月', 'Mensual')}: ${range(est.month) || money(0)}`, est.sample ? T.sample[s.lang] : '');
+    if (est) lines.push('', `${w('Estimate (one-time)', '估价（一次性）', 'Estimado (único)')}${colon(s.lang)}${range(est.once) || money(0)}`, `${w('Monthly', '每月', 'Mensual')}${colon(s.lang)}${range(est.month) || money(0)}`, est.sample ? T.sample[s.lang] : '');
     const who = [[w('Name', '姓名', 'Nombre'), contact.name], [w('Company', '公司', 'Empresa'), contact.company], [w('Phone or email', '电话或邮箱', 'Teléfono o correo'), contact.reach]].filter(([, v]) => v);
-    if (who.length) lines.push('', ...who.map(([k, v]) => `${k}: ${v}`));
+    if (who.length) lines.push('', ...who.map(([k, v]) => `${k}${colon(s.lang)}${v}`));
     return lines.join('\n').trim();
   }
 
@@ -307,8 +320,8 @@
     if (CONTACT_RE.test(text) && !PRICE_RE.test(text)) { s.misses = 0; return contactCard(s); }
     if (PRICE_RE.test(text)) { read(s, text); s.misses = 0; return begin(s); }
     if (s.step) {  // answering a question in words
-      const bare = text.match(/^\s*(\d{1,4})\s*$/);
-      if (bare && ['cameras', 'doors', 'gates', 'users'].includes(s.step)) { s.qty[s.step] = Number(bare[1]); s.asked[s.step] = true; s.misses = 0; return question(s); }
+      const bare = text.match(new RegExp(`^\\s*(\\d{1,4}|${ZH_NUMERAL})\\s*(?:个|台|道|名|位)?\\s*$`));
+      if (bare && ['cameras', 'doors', 'gates', 'users'].includes(s.step)) { s.qty[s.step] = numeral(bare[1]); s.asked[s.step] = true; s.misses = 0; return question(s); }
       const got = read(s, text);
       if (got.length || SKIP_RE.test(text)) { s.asked[s.step] = true; s.misses = 0; return question(s); }
     }
@@ -409,7 +422,7 @@
           const out = reply(state, { value: c.value });
           if (out.silent) { c.on = !c.on; b.classList.toggle('on', c.on); b.setAttribute('aria-pressed', c.on); save(); return; }
           const chosen = entry.chips.filter(x => x.on).map(x => x.label);
-          history.push({ who: 'you', text: c.value === 'done' && chosen.length ? chosen.join(', ') : c.label });
+          history.push({ who: 'you', text: c.value === 'done' && chosen.length ? chosen.join(comma(state.lang)) : c.label });
           answer(out);
         });
         row.append(b);
@@ -461,7 +474,7 @@
     const line = { 'honey-badger': 'security', wolvy: 'operations', 'it-infrastructure': 'it' }[b.dataset.assist];
     greet();
     show(true);
-    history.push({ who: 'you', text: line ? `${T.quote[state.lang]}: ${LINES[line].name}` : T.quote[state.lang] });
+    history.push({ who: 'you', text: line ? `${T.quote[state.lang]}${colon(state.lang)}${LINES[line].name}` : T.quote[state.lang] });
     answer(reply(state, { value: line ? 'quote:' + line : 'quote' }));
   });
 })();

@@ -263,7 +263,7 @@
   /* ---- labels over the 3D clips -------------------------------------------------------
      The pictures are rendered videos (tools/render3d). Each clip comes with a list that says,
      frame by frame, where people and things are on a 960 x 540 picture; only text is drawn here. */
-  var CLIP_NAMES = ['perimeter', 'entrance', 'deter', 'vehicle', 'evidence', 'patrol', 'analytics', 'inventory', 'aerial', 'smoking', 'speed', 'activity', 'tarp', 'ppe', 'access', 'dock'];
+  var CLIP_NAMES = ['climb', 'perimeter', 'entrance', 'deter', 'vehicle', 'evidence', 'patrol', 'analytics', 'inventory', 'aerial', 'smoking', 'speed', 'activity', 'tarp', 'ppe', 'access', 'dock'];
   var OVER = {};
 
   /* a bracket that follows one tracked box */
@@ -429,6 +429,58 @@
       alpha(room, inside ? 1 : 0);
       tick(T); live(T);
       tick.show(!inside);
+    };
+  };
+
+  /* Over the wall (clip 01): a virtual line along the wall top, an AI check of the climb, a speaker warning, the manager's
+     phone, and the event log. tools/render3d/src/scenes/climb.js writes where the person, the line and the horn are. */
+  OVER.climb = function (world, S, D, ui) {
+    var who = follow(world, 'person', 'PERSON', C.amber);
+    var line = P(world, '', 'none', {stroke: C.amber, 'stroke-width': 2.6, 'stroke-dasharray': '10 7', 'stroke-linecap': 'round'});
+    var lineTag = floating(world, 128, 'VIRTUAL LINE', C.amber, 6);
+    var talk = speech(world, ['This area is closed.', 'Please leave it now.'], 240);
+    var tick = hud(ui.tl, 'CAM 14 · DOCK RAMP WALL', '22:01:30');
+    var status = pill(ui.tr, 726, 14, 220, 'MONITORING', C.dim);
+    var check = panel(ui.br, 694, 336, 248, 184, C.line);
+    heading(check, 'AI CHECK · PERSON');
+    var marks = ['Hands on the wall top', 'Foot up on the wall', 'Body over the line'].map(function (t, k) {
+      var g = G(check, 18, 56 + k * 25); X(g, 24, 0, t, {size: 13.5});
+      P(g, 'M1 -5L6 0L14 -10', 'none', {stroke: C.red, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
+      return g;
+    });
+    var verdict = X(check, 18, 168, 'Climbing: confirmed', {size: 14.5, weight: 700, fill: C.red, font: 'disp'});
+    var call = phone(ui.br, 694, 'SITE MANAGER', 'Climb-over at the dock wall', 'Person over the wall at 22:01, onto the ramp side. The speaker warning is playing now.');
+    var log = panel(ui.br, 648, 322, 294, 198, C.amber);
+    heading(log, 'EVENT LOG · CLIP SAVED');
+    var rows = [['22:01:36', 'Person near the wall', C.amber], ['22:01:39', 'Climbing detected', C.red], ['22:01:42', 'Speaker warning', C.red], ['22:01:43', 'Manager alerted', C.cyan]].map(function (r, k) {
+      var g = G(log, 18, 62 + k * 30);
+      O(g, 4, -4, 4, r[2]); X(g, 18, 0, r[0], {size: 12.5, font: 'mono', fill: C.dim}); X(g, 96, 0, r[1], {size: 13.5});
+      return g;
+    });
+    var saved = X(log, 18, 184, 'Video and time kept for follow-up', {size: 12.5, fill: C.dim});
+    return function (T, f) {
+      var flagged = T >= S[2] + 1.9, warned = T >= S[3] + 0.3, near = T >= S[1] + 2.8;
+      var tone = flagged ? C.red : T >= S[1] + 0.4 ? C.amber : C.dim;
+      who(f, T >= S[3] - 0.2 ? 'PERSON · OVER THE WALL' : flagged ? 'PERSON · CLIMBING' : near ? 'PERSON · NEAR THE WALL' : 'PERSON', flagged ? C.red : C.amber);
+      var top = f && f.p && f.p.top;
+      if (top) {
+        line.setAttribute('d', 'M' + top[0][0] + ' ' + top[0][1] + 'L' + top[1][0] + ' ' + top[1][1]);
+        line.setAttribute('stroke', flagged ? C.red : C.amber);
+      }
+      alpha(line, top ? ease(T, 0.5, 1.1) : 0);
+      lineTag(f && f.p && f.p.line, ease(T, 0.8, 1.3), 'VIRTUAL LINE', flagged ? C.red : C.amber);
+      status.set(T >= S[4] ? 'EVENT RECORDED' : warned ? 'VOICE WARNING' : flagged ? 'CLIMBING DETECTED' : T >= S[2] - 1.2 ? 'CHECKING' : T >= S[1] + 0.4 ? 'PERSON DETECTED' : 'MONITORING',
+                 T >= S[4] ? C.green : flagged ? C.red : T >= S[1] + 0.4 ? C.amber : C.dim);
+      alpha(check, ease(T, S[2] - 1.5, S[2] - 1.1) * (1 - ease(T, S[3] - 0.2, S[3])));
+      [S[2] - 0.5, S[2] + 0.4, S[2] + 1.4].forEach(function (at, k) { marks[k].setAttribute('opacity', T >= at ? 1 : 0.16); });
+      alpha(verdict, ease(T, S[2] + 1.9, S[2] + 2.2));
+      var on = T >= S[3] && T < S[4];
+      talk(on ? ease(T, S[3] + 0.4, S[3] + 0.7) : 0, f && f.p && f.p.horn, 'left');
+      call(on ? ease(T, S[3] + 0.9, S[3] + 1.35) : 0, T - S[3] - 1.2);
+      alpha(log, ease(T, S[4] + 0.2, S[4] + 0.7));
+      rows.forEach(function (g, k) { alpha(g, ease(T, S[4] + 0.5 + k * 0.3, S[4] + 0.8 + k * 0.3)); });
+      alpha(saved, ease(T, S[4] + 1.8, S[4] + 2.2));
+      tick(T);
     };
   };
 

@@ -86,3 +86,4 @@
 .story-flow li+li::before{content:"";width:2.4rem;height:1px;margin:0 .9rem;background:linear-gradient(90deg,var(--amber),rgba(242,141,12,.15))}
 .story-flow svg{flex:none;width:2.1rem;height:2.1rem;padding:.4rem;border:1px solid rgba(242,141,12,.55);border-radius:50%;fill:none;stroke:var(--amber);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:640px){.story-flow{display:grid;grid-template-columns:1fr 1fr;gap:.7rem .8rem}.story-flow li{font-size:.86rem}.story-flow li+li::before{display:none}}
+@media (min-width:1261px){.story-view{top:104px}}
