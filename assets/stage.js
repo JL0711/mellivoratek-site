@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var C = {amber: '#f28d0c', amber2: '#ffb454', cyan: '#e8e9ec', green: '#f6f6f7', red: '#ff5a5a',
+  var C = {amber: '#f28d0c', amber2: '#f28d0c', cyan: '#e8e9ec', green: '#f6f6f7', red: '#ff5a5a',
            white: '#f2f2f4', dim: '#a1a3aa', ink: '#0e0e0e', panel: '#171819', line: '#37373a'};
 
   /* ---- language: build.py sets window.MV, assets/i18n/<lang>.js holds the words.
@@ -884,7 +884,7 @@
     var N = ui.narrow;
     /* the points the reader compares */
     var mesh = G(world), PTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], JOIN = [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 5], [4, 5], [6, 0], [7, 1], [8, 6], [9, 7], [10, 8], [11, 9], [10, 11], [6, 5], [7, 5]];
-    var lines = JOIN.map(function () { return L(mesh, 0, 0, 0, 0, C.amber2, 1, {opacity: 0.65}); }), dots = PTS.map(function () { return O(mesh, 0, 0, 2.6, C.amber); });
+    var lines = JOIN.map(function () { return L(mesh, 0, 0, 0, 0, C.amber, 1); }), dots = PTS.map(function () { return O(mesh, 0, 0, 2.6, C.amber); });
     var face = follow(world, 'face', 'CHECKING', C.amber), e1 = follow(world, 'e1', 'EMPLOYEE 014', C.cyan), u = follow(world, 'u', 'UNKNOWN', C.red), e2 = follow(world, 'e2', 'EMPLOYEE 022', C.cyan), e3 = follow(world, 'e3', 'EMPLOYEE 031', C.cyan);
     var talk = speech(world, ['This door is for staff only.', 'Please go to reception.'], 240);
     var tick = hud(ui.tl, 'CAM 13 · STAFF ENTRANCE', '07:52:04');
@@ -1346,7 +1346,7 @@
     var walls = [0, 1, 2].map(function (k) {
       var g = G(svg, 206 + k * 36, 0);
       R(g, 0, 124, 18, 252, 'rgba(242,141,12,.14)', 4, {stroke: C.amber, 'stroke-width': 1.6});
-      for (var i = 0; i < 9; i++) L(g, 4, 138 + i * 27, 14, 138 + i * 27, 'rgba(242,141,12,.5)', 2);
+      for (var i = 0; i < 9; i++) L(g, 4, 138 + i * 27, 14, 138 + i * 27, C.amber, 2);
       return g;
     });
     X(svg, 242, 402, 'Firewalls', {anchor: 'middle', size: 13, font: 'mono', fill: C.amber});
@@ -1580,228 +1580,6 @@
     };
   };
 
-  /* ---- Same incident, two systems: one after-hours incident through a passive and a proactive system, on one
-     Before / During / After axis. Nobody is caught, scared off or robbed, no clock numbers appear and the stack of
-     boxes stays whole: the only difference is what each system knows and does. Drawn for the wide frame
-     (960 x 540); on an upright phone (ui.narrow) the lanes are redrawn at x 132-828 and every overlay is 1.25 times larger. */
-  SCENES.twosystems = function (svg, S, D, uid, ui) {
-    var N = !!ui.narrow, K = N ? 1.25 : 1, GY = 176, COLW = 212;
-    /* x positions: wide frame | phone frame */
-    var Z = N ? {x0: 132, x1: 828, lab: 144, cam: 168, zone: [300, 575], horn: 470, stack: 585, from: 300, to: 505, col: [330, 548], post: 35, right: 820, nameY: 21, subY: 39, pillY: 6}
-              : {x0: 24, x1: 936, lab: 40, cam: 70, zone: [250, 700], horn: 470, stack: 628, from: 250, to: 604, col: [290, 700], post: 46, right: 924, nameY: 24, subY: 42, pillY: 8};
-    var DIM = '#8a8b90', INK = C.ink;
-    /* the moments of the story, from the step starts */
-    var tIn = S[1] + 0.1, tLock = S[1] + 0.8, tTile = S[2] + 0.2, tTick = S[2] + 1.6, tSay = S[3] + 0.1, tCard = S[3] + 0.4, tStand = S[3] + 0.9, tAfter = S[4];
-
-    grid(svg, [480, 410], [480, 205]);
-
-    /* a bracket that locks onto the person, with its tag */
-    function lock(parent) {
-      var g = G(parent), halo = P(g, '', 'none', {stroke: C.amber, 'stroke-width': 8, opacity: 0.2}),
-          under = P(g, '', 'none', {stroke: '#000000', 'stroke-width': 5.4, opacity: 0.55}), frame = P(g, '', 'none', {stroke: C.amber, 'stroke-width': 2.8}),
-          tag = G(g), label = tr('PERSON · AFTER HOURS'), tw = wide(label, 12, 'mono', 700) + 14;
-      R(tag, 0, -20, tw, 20, C.amber, 3); X(tag, 7, -6, 'PERSON · AFTER HOURS', {fill: INK, size: 12, weight: 700, font: 'mono'});
-      return function (x, y, w, h, a, tagA) {
-        alpha(g, a);
-        if (a < 0.005) return;
-        var c = 16, grow = (1 - a) * 8;
-        x -= grow; y -= grow; w += grow * 2; h += grow * 2;
-        var d = 'M' + x + ' ' + (y + c) + 'V' + y + 'H' + (x + c) + 'M' + (x + w - c) + ' ' + y + 'H' + (x + w) + 'V' + (y + c) +
-          'M' + (x + w) + ' ' + (y + h - c) + 'V' + (y + h) + 'H' + (x + w - c) + 'M' + (x + c) + ' ' + (y + h) + 'H' + x + 'V' + (y + h - c);
-        frame.setAttribute('d', d); halo.setAttribute('d', d); under.setAttribute('d', d);
-        alpha(tag, tagA);
-        /* the tag stays clear of the column on the right */
-        place(tag, Math.min(x, Z.right - COLW * K - 10 - tw * K), y - 2, K);
-      };
-    }
-    /* an arc of sound coming out of the speaker */
-    function arc(parent) { return P(parent, '', 'none', {stroke: C.amber2, 'stroke-width': 2.4, 'stroke-linecap': 'round'}); }
-    /* a small clock word: a moon for the night, a sun for the morning; right edge at x = 0 */
-    function when(parent, word, sun) {
-      var g = G(parent), w = wide(tr(word), 12, 'mono');
-      X(g, 0, 4.5, word, {anchor: 'end', size: 12, font: 'mono', fill: sun ? C.white : DIM});
-      var ic = G(g, -w - 14, 0);
-      if (sun) { O(ic, 0, 0, 3.8, C.amber2); for (var i = 0; i < 8; i++) L(ic, Math.cos(i * 0.785) * 6.2, Math.sin(i * 0.785) * 6.2, Math.cos(i * 0.785) * 8.4, Math.sin(i * 0.785) * 8.4, C.amber2, 1.4); }
-      else P(ic, 'M2 -7A7 7 0 1 0 7 4A5.5 5.5 0 0 1 2 -7Z', DIM);
-      return g;
-    }
-
-    function lane(y0, pro) {
-      var g = G(svg, 0, y0), tone = pro ? C.amber : C.dim;
-      R(g, Z.x0, 0, Z.x1 - Z.x0, 196, pro ? 'rgba(242,141,12,.05)' : 'rgba(10,10,11,.5)', 10, {stroke: pro ? 'rgba(242,141,12,.6)' : C.line, 'stroke-width': 1.4});
-      Z.col.forEach(function (x) { L(g, x, 10, x, 186, 'rgba(255,255,255,.07)', 1, {'stroke-dasharray': '3 6'}); });
-      var yard = G(g), i;
-      /* the yard: floor, fence, what the camera sees */
-      R(yard, Z.x0 + 1, GY, Z.x1 - Z.x0 - 2, 196 - GY - 1, 'rgba(255,255,255,.03)');
-      L(yard, Z.x0 + 1, GY, Z.x1 - 1, GY, '#45464a', 1.5);
-      L(yard, Z.x0 + 6, GY - 26, Z.x1 - 6, GY - 26, '#2d2e32', 2);
-      for (var x = Z.x0 + 20; x < Z.x1 - 10; x += Z.post) R(yard, x - 1.5, GY - 38, 3, 38, '#36373b', 1);
-      P(yard, 'M' + (Z.cam + 24) + ' 94L' + Z.zone[1] + ' 60V' + GY + 'Z', lg([[0, tone, pro ? 0.24 : 0.12], [1, tone, 0.02]], 1, 0));
-      /* the dashed zone with its scan line (proactive lane only) */
-      var scan = null, zoneW = Z.zone[1] - Z.zone[0];
-      if (pro) {
-        R(yard, Z.zone[0], 58, zoneW, GY - 58, 'rgba(242,141,12,.05)', 4, {stroke: C.amber, 'stroke-width': 1.6, 'stroke-dasharray': '7 6', 'stroke-opacity': 0.85});
-        scan = G(yard);
-        R(scan, -46, 59, 46, GY - 59, lg([[0, C.amber, 0], [1, C.amber, 0.3]], 1, 0));
-        L(scan, 0, 59, 0, GY, C.amber2, 2.5);
-        X(yard, Z.zone[0] + 4, GY + 16, 'AFTER-HOURS ZONE', {anchor: 'start', size: 12 * K, font: 'mono', fill: C.amber2});
-      }
-      /* the stack of six boxes stays whole */
-      var stack = G(yard, Z.stack, GY), sc = N ? 0.85 : 1;
-      stack.setAttribute('transform', 'translate(' + Z.stack + ' ' + GY + ') scale(' + sc + ')');
-      [[0, -18], [25, -18], [50, -18], [12.5, -36], [37.5, -36], [25, -54]].forEach(function (b) {
-        R(stack, b[0], b[1], 24, 18, '#5d5e63', 2, {stroke: '#85868b', 'stroke-width': 1});
-        L(stack, b[0] + 12, b[1], b[0] + 12, b[1] + 18, '#7f8085', 2.4, {'stroke-linecap': 'butt'});
-      });
-      /* the speaker: a horn on a pole, with sound arcs (proactive lane only) */
-      var arcs = [];
-      if (pro) {
-        var horn = G(yard, Z.horn, 0);
-        R(horn, -2, 112, 4, GY - 112, '#3b3c40');
-        R(horn, -6, 96, 12, 16, '#8d8e93', 2);
-        P(horn, 'M6 98L25 88V120L6 110Z', '#c6c7cc', {stroke: '#8d8e93', 'stroke-width': 1});
-        L(horn, 25, 88, 25, 120, C.amber, 2.6);
-        for (i = 0; i < 3; i++) arcs.push(arc(horn));
-      }
-      /* the camera on its post, with its tags */
-      var cam = G(yard, Z.cam, 0);
-      R(cam, -2.5, 104, 5, GY - 104, '#3b3c40'); R(cam, -9, 101, 18, 5, '#4a4b4f', 2);
-      var body = G(cam, 0, 92);
-      R(body, -20, -9, 38, 18, '#d4d5da', 6); O(body, 18, 0, 7, '#1b1b1d', {stroke: '#77787d', 'stroke-width': 2}); O(body, 18, 0, 2.6, '#5c6a7a');
-      var chips = G(yard); place(chips, Z.cam, 54, K);
-      R(chips, -26, 0, 56, 20, 'rgba(12,12,13,.88)', 10, {stroke: C.line});
-      var rec = O(chips, -15, 10, 3.8, C.red);
-      X(chips, -7, 14.5, 'REC', {size: 12, weight: 700, font: 'mono', fill: pro ? C.white : DIM});
-      if (pro) { R(chips, 34, 0, 30, 20, C.amber, 10); X(chips, 49, 14.5, 'AI', {size: 12, weight: 700, font: 'mono', fill: INK, anchor: 'middle'}); }
-      /* the same hooded person in both lanes */
-      var who = person(yard, {hood: '#3d3e43', shirt: '#7a7b81', pants: '#2d2e31'});
-      var mark = pro ? lock(g) : null;
-
-      /* the speech bubble on the speaker (proactive lane only) */
-      var talk = null, talkTail = null, bub = null;
-      if (pro) {
-        var lines = ['You are on camera.', 'Please leave the area now.'], bw = Math.max(wide(tr(lines[0]), 13, '', 700), wide(tr(lines[1]), 13, '', 700)) + 22;
-        bub = G(g);
-        R(bub, -bw, 0, bw, 48, '#ffffff', 10);
-        talkTail = P(bub, 'M0 14L13 22L0 32Z', '#ffffff');
-        lines.forEach(function (l, k) { X(bub, -bw / 2, 20 + k * 17, l, {fill: INK, size: 13, weight: 700, anchor: 'middle'}); });
-        var room = Z.horn - 22 - (Z.cam + 28), fitK = Math.min(N ? 1.2 : 1, room / bw);
-        talk = function (a) { alpha(bub, a); place(bub, Z.horn - 20, 108 - 22 * fitK, fitK); };
-      }
-
-      /* top row: name, clock word and pill */
-      X(g, Z.lab, Z.nameY, pro ? 'PROACTIVE SYSTEM' : 'PASSIVE SYSTEM', {size: 15 * K, weight: 700, font: 'disp', fill: pro ? C.white : C.dim});
-      X(g, Z.lab, Z.subY, pro ? 'ANALYZES LIVE, THEN RESPONDS' : 'RECORDS, REVIEWED LATER', {size: 12 * K, font: 'mono', fill: pro ? C.amber2 : DIM});
-      var state = pill(g, 901 - 190, 0, 190, pro ? 'ANALYZING LIVE' : 'RECORDING', tone);
-      if (!pro) state.node.querySelector('text').setAttribute('fill', C.dim);
-      var clock = G(g), night = when(clock, 'NIGHT', false), morning = pro ? null : when(clock, 'NEXT MORNING', true);
-
-      /* the column on the right: verification tile, then the card, then the panel for the morning after */
-      var col = G(g); place(col, Z.right, 46, K);
-      /* the card grows to the left with its words; in a long language it shrinks a little so it stays clear of the person */
-      var cw = G(col), ct = pro ? 'Site manager alerted' : 'No alert sent', cs = pro ? 'Person in the yard after hours' : 'Recording continues',
-          cneed = Math.max(200, wide(tr(ct), 15.5, 'disp', 700) + 34, wide(tr(cs), 12.5) + 34),
-          note = card(cw, -200, 0, 200, ct, cs, pro ? C.amber : DIM);
-      place(cw, 0, 0, Math.min(1, (Z.right - Z.to - 40) / K / cneed));
-      if (!pro) cw.querySelector('text').setAttribute('fill', C.dim);
-      var tile = null, tick = null, ring = null;
-      if (pro) {
-        var tl = broken('HUMAN VERIFICATION', {size: 12, font: 'mono', weight: 700, width: 100}), tx = Math.max.apply(null, tl.map(function (l) { return wide(l, 12, 'mono', 700); })),
-            tw = Math.max(COLW, 8 + 72 + 10 + tx + 10 + 30 + 8);
-        tile = G(col); var tin = G(tile, -tw, 0);
-        R(tin, 0, 0, tw, 64, 'rgba(17,18,18,.95)', 8, {stroke: C.amber, 'stroke-width': 1.4});
-        R(tin, 8, 8, 72, 48, '#0c0c0d', 4, {stroke: '#4a4b50'});
-        L(tin, 12, 46, 76, 46, '#44454a', 1.5);
-        R(tin, 58, 36, 9, 10, '#5d5e63', 1); R(tin, 67, 36, 8, 10, '#5d5e63', 1);
-        O(tin, 32, 22, 4.4, '#b9bbc3'); R(tin, 27, 28, 10, 18, '#8b8c91', 3);
-        P(tin, 'M22 17V13H26M38 13H42V17M42 41V45H38M26 45H22V41', 'none', {stroke: C.amber, 'stroke-width': 1.4});
-        tl.forEach(function (l, k) { X(tin, 90, (tl.length > 1 ? 28 : 36) + k * 16, '', {size: 12, weight: 700, font: 'mono'}).textContent = l; });
-        ring = O(tin, tw - 22, 32, 11.5, 'none', {stroke: C.amber, 'stroke-width': 1.8, opacity: 0.35});
-        tick = P(tin, 'M' + (tw - 28) + ' 32L' + (tw - 23) + ' 37L' + (tw - 15) + ' 27', 'none', {stroke: C.amber, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': 20});
-      }
-      var pnl = panel(col, -COLW, 0, COLW, 118, pro ? C.amber : C.line), review = null, rows = null, finder = null;
-      if (pro) {
-        X(pnl, 14, 22, 'EVENT LOG', {size: 12, fill: C.amber, font: 'mono', weight: 700});
-        rows = ['Person flagged', 'Verified on video', 'Speaker warning played', 'Manager notified', 'Video kept'].map(function (s, k) {
-          var r = G(pnl, 14, 42 + k * 17);
-          X(r, 0, 0, '✓', {size: 13, fill: C.amber, weight: 700}); X(r, 20, 0, s, {size: 12.5});
-          return r;
-        });
-      } else {
-        X(pnl, 14, 22, 'FOOTAGE · REVIEW', {size: 12, fill: C.dim, font: 'mono', weight: 700});
-        R(pnl, 14, 32, 184, 52, '#0c0c0d', 4, {stroke: '#3a3b3f'});
-        L(pnl, 18, 74, 194, 74, '#3d3e42', 1.5);
-        R(pnl, 168, 62, 10, 12, '#4f5054', 1); R(pnl, 178, 62, 9, 12, '#4f5054', 1);
-        for (i = 0; i < 7; i++) R(pnl, 24 + i * 26, 56, 2, 18, '#2c2d31');
-        L(pnl, 18, 62, 194, 62, '#2c2d31', 1.5);
-        finder = G(pnl, 118, 0);
-        O(finder, 0, 49, 4.4, '#a1a3aa'); R(finder, -5, 55, 10, 19, '#8b8c91', 3);
-        R(pnl, 14, 96, 184, 5, C.line, 2.5);
-        for (i = 1; i < 8; i++) L(pnl, 14 + i * 23, 104, 14 + i * 23, 109, '#46474b', 1.5);
-        review = {done: R(pnl, 14, 96, 0, 5, '#6b6c71', 2.5), found: L(pnl, 14 + 184 * 0.7, 90, 14 + 184 * 0.7, 111, C.amber, 2.4), head: R(pnl, 14, 88, 3, 24, C.white, 1.5)};
-      }
-
-      return function (T) {
-        var after = T >= tAfter, dimYard = pro ? 0 : 0.55 * ease(T, tAfter, tAfter + 0.6);
-        alpha(yard, 1 - dimYard);
-        rec.setAttribute('opacity', (T + 0.4) % 1.2 < 0.75 ? 1 : 0.25);
-        /* the person */
-        var walk = lin(T, tIn, tStand), px = lerp(Z.from, Z.to, walk), vis = ease(T, tIn, tIn + 0.4) * (1 - ease(T, tAfter, tAfter + 0.4));
-        who(px, GY + 4, {s: 0.9, walk: walk < 1 ? (px - Z.from) * 1.07 : null, alpha: vis});
-        if (pro) {
-          /* one slow scan line across the zone until the person is flagged */
-          var ph = ((T + 0.85) % 1.7) / 1.7, sa = (1 - ease(T, tLock, tLock + 0.3)) * Math.sin(ph * Math.PI);
-          place(scan, lerp(Z.zone[0], Z.zone[1], ph), 0); alpha(scan, sa);
-          mark(px - 28, 70, 56, 110, ease(T, tLock, tLock + 0.4) * (1 - ease(T, tAfter, tAfter + 0.4)), 1 - ease(T, tSay - 0.3, tSay));
-          /* sound arcs on a 1 s loop while the speaker talks */
-          var sound = ease(T, tSay, tSay + 0.4) * (1 - ease(T, tAfter, tAfter + 0.4));
-          arcs.forEach(function (a, k) {
-            var q = (T + k / 3) % 1, r = 12 + 30 * q, t0 = -0.62, t1 = 0.62;
-            a.setAttribute('d', 'M' + (25 + r * Math.cos(t0)).toFixed(1) + ' ' + (104 + r * Math.sin(t0)).toFixed(1) + 'A' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 0 1 ' + (25 + r * Math.cos(t1)).toFixed(1) + ' ' + (104 + r * Math.sin(t1)).toFixed(1));
-            alpha(a, sound * 0.9 * Math.pow(1 - q, 1.2));
-          });
-          talk(sound);
-          /* the verification tile, with its tick */
-          var ta = ease(T, tTile, tTile + 0.4) * (1 - ease(T, tSay, tSay + 0.3));
-          alpha(tile, ta); place(tile, 0, (1 - ta) * 10);
-          tick.setAttribute('stroke-dashoffset', 20 * (1 - ease(T, tTick, tTick + 0.5))); ring.setAttribute('opacity', 0.35 + 0.65 * ease(T, tTick + 0.3, tTick + 0.6));
-          rows.forEach(function (r, k) { var a = ease(T, tAfter + 0.6 + k * 0.5, tAfter + 0.9 + k * 0.5); alpha(r, a); place(r, 14, 42 + k * 17 + (1 - a) * 6); });
-        } else {
-          var sweep = 0.7 * ease(T, tAfter + 0.8, tAfter + 3.0), x = 14 + 184 * sweep;
-          review.head.setAttribute('x', x - 1.5); review.done.setAttribute('width', 184 * sweep);
-          var hit = clamp((sweep - 0.66) / 0.04); alpha(review.found, hit); alpha(finder, hit);
-        }
-        /* card, then panel, in the same spot in both lanes */
-        note(ease(T, tCard, tCard + 0.5) * (1 - ease(T, tAfter, tAfter + 0.3)));
-        var pa = ease(T, tAfter + 0.2, tAfter + 0.6); alpha(pnl, pa); place(pnl, -COLW, (1 - pa) * 8);
-        /* the pill and the clock word beside it */
-        state.set(pro ? (after ? 'RECORD KEPT' : T >= tSay ? 'WARNING AND ALERTING' : T >= tLock ? 'PERSON FLAGGED' : 'ANALYZING LIVE') : (after ? 'REVIEWING FOOTAGE' : 'RECORDING'), tone);
-        place(state.node, Z.right - 190 * K, Z.pillY, K);
-        var cx = Z.right - state.width * K - 14 * K;
-        place(clock, cx, Z.pillY + 14 * K, K);
-        alpha(night, pro ? 1 : 1 - ease(T, tAfter, tAfter + 0.3));
-        if (morning) alpha(morning, ease(T, tAfter + 0.1, tAfter + 0.4));
-      };
-    }
-    var passive = lane(104, false), proactive = lane(312, true);
-
-    /* the Before / During / After strip above both lanes */
-    var cols = [Z.x0, Z.col[0], Z.col[1], Z.x1], heads = ['BEFORE', 'DURING', 'AFTER'].map(function (w, k) {
-      return X(svg, (cols[k] + cols[k + 1]) / 2, 90 - (N ? 2 : 0), w, {anchor: 'middle', size: 15 * K, weight: 700, font: 'disp'});
-    });
-    L(svg, Z.x0, 95.5, Z.x1, 95.5, C.line, 1);
-    var under = R(svg, Z.x0, 93, 100, 3, C.amber, 1);
-    var tick = hud(ui.tl, 'SAME INCIDENT · ILLUSTRATION');
-    return function (T) {
-      /* BEFORE until the person walks in, DURING until the morning after, then AFTER */
-      var f = ease(T, S[1], S[1] + 0.4) + ease(T, S[4], S[4] + 0.4), a = f <= 1 ? lerp(cols[0], cols[1], f) : lerp(cols[1], cols[2], f - 1), b = f <= 1 ? lerp(cols[1], cols[2], f) : lerp(cols[2], cols[3], f - 1);
-      under.setAttribute('x', a + 6); under.setAttribute('width', b - a - 12);
-      heads.forEach(function (h, k) { h.setAttribute('fill', Math.abs(f - k) < 0.5 ? C.white : DIM); });
-      passive(T); proactive(T);
-      tick(T);
-    };
-  };
-
   /* ---- camera moves
      [time, x, y, zoom] on wide screens, then the same three for upright phones (a 4:3 frame) */
   var SHOTS = {
@@ -1812,9 +1590,7 @@
     zerotrust: function (S) { return [[0, 480, 270, 1, 480, 270, 0.74], [S[1], 480, 240, 1.04, 400, 250, 0.9], [S[4], 600, 330, 1.04, 650, 430, 1]]; },
     backup: function (S) { return [[0, 480, 270, 1, 480, 270, 0.74], [S[1], 560, 200, 1.05, 640, 190, 1], [S[2], 400, 270, 1.05, 380, 270, 1], [S[3], 330, 300, 1.05, 330, 310, 1], [S[4], 480, 270, 1, 480, 270, 0.74]]; },
     cameras: function (S) { return [[0, 480, 270, 1, 480, 270, 0.74], [S[1], 480, 230, 1.03, 560, 200, 1], [S[2], 260, 340, 1.06, 260, 360, 1], [S[3], 600, 320, 1.03, 700, 360, 1]]; },
-    scale: function (S) { return [[0, 480, 270, 1, 480, 270, 0.74], [S[1], 480, 320, 1.04, 480, 300, 0.8], [S[2], 480, 260, 1, 480, 270, 0.74], [S[3], 480, 250, 1.04, 480, 250, 1]]; },
-    /* a still frame: the lanes are drawn for each frame shape, so nothing pans or zooms */
-    twosystems: function () { return [[0, 480, 270, 1, 480, 270, 1]]; }
+    scale: function (S) { return [[0, 480, 270, 1, 480, 270, 0.74], [S[1], 480, 320, 1.04, 480, 300, 0.8], [S[2], 480, 260, 1, 480, 270, 0.74], [S[3], 480, 250, 1.04, 480, 250, 1]]; }
   };
   /* where the camera is at time T; it eases into each new shot */
   function shotAt(list, T, narrow) {

@@ -4,7 +4,7 @@
 .as-launch::after{content:"";position:absolute;inset:0;border:2px solid var(--amber);animation:as-ping 2.8s ease-out infinite;pointer-events:none}
 @keyframes as-ping{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(1.18,1.5);opacity:0}}
 @keyframes as-rise{from{opacity:0;transform:translateY(30px)}}
-.as-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(440px,100vw);display:flex;flex-direction:column;background:#0c0a09;border-left:1px solid rgba(242,141,12,.5);box-shadow:-30px 0 70px -30px rgba(0,0,0,.85);animation:as-in .38s var(--ease);font-size:.92rem;line-height:1.6}
+.as-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(440px,100vw);display:flex;flex-direction:column;background:#0c0a09;border-left:1px solid var(--amber);box-shadow:-30px 0 70px -30px rgba(0,0,0,.85);animation:as-in .38s var(--ease);font-size:.92rem;line-height:1.6}
 .as-panel[hidden]{display:none}@keyframes as-in{from{transform:translateX(40px);opacity:0}}
 .as-panel header{display:flex;align-items:center;gap:.7rem;padding:.8rem .8rem .8rem 1rem;border-bottom:1px solid var(--line);background:var(--raise)}
 .as-panel header>i{width:9px;height:9px;background:var(--amber);box-shadow:0 0 12px var(--amber);animation:pulse 3s ease-in-out infinite;flex:none}
@@ -12,7 +12,7 @@
 .as-panel header button{background:none;border:1px solid transparent;width:34px;height:34px;font-size:1.2rem;color:var(--dim)}.as-panel header button:hover{color:var(--amber);border-color:var(--line)}
 .as-log{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:1.1rem 1rem .5rem}
 .as-bot,.as-you{margin-bottom:1.1rem;animation:as-msg .35s var(--ease)}@keyframes as-msg{from{opacity:0;transform:translateY(8px)}}
-.as-you{margin-left:auto;width:fit-content;max-width:86%;padding:.5rem .8rem;background:#241a10;border:1px solid rgba(242,141,12,.45);overflow-wrap:anywhere}
+.as-you{margin-left:auto;width:fit-content;max-width:86%;padding:.5rem .8rem;background:#241a10;border:1px solid var(--amber);overflow-wrap:anywhere}
 .as-who{display:flex;align-items:center;gap:.5rem;font:500 .62rem var(--label);letter-spacing:.16em;color:var(--dim);margin-bottom:.35rem}.as-who::before{content:"";width:6px;height:6px;background:var(--amber)}
 .as-text{white-space:pre-line;overflow-wrap:anywhere}
 .as-link{display:inline-block;margin-top:.4rem;color:var(--amber);font-weight:600}
@@ -47,5 +47,5 @@ body:has(.bar.open) .as-launch{display:none}
 @media (max-width:640px){.as-launch i{width:22px;height:22px;animation:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z' fill-rule='evenodd'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 6.5v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z' fill-rule='evenodd'/%3E%3C/svg%3E") center/contain no-repeat}}
 
 /* the client's review, 2026-12-13: the chat button stays at hand but no longer pulses for attention next to the main action */
-.as-launch{background:rgba(12,10,9,.92);color:var(--text);border:1px solid rgba(242,141,12,.7)}.as-launch:hover{background:#1c140b}
+.as-launch{background:rgba(12,10,9,.92);color:var(--text);border:1px solid var(--amber)}.as-launch:hover{background:#1c140b}
 .as-launch i{background:var(--amber);animation:none}.as-launch::after{display:none}.as-launch svg{color:var(--amber)}

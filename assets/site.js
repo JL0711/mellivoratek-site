@@ -166,7 +166,7 @@ $$('canvas.mesh').forEach(canvas => {
       const a = all[i], b = all[j], d = Math.hypot(a.x - b.x, a.y - b.y);
       if (d < 140) { g.strokeStyle = `rgba(242,141,12,${(1 - d / 140) * .32})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
     }
-    g.fillStyle = 'rgba(255,196,107,.75)';
+    g.fillStyle = '#f28d0c';
     dots.forEach(p => g.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4));
     if (running) requestAnimationFrame(draw);
   };
