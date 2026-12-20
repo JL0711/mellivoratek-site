@@ -186,17 +186,27 @@ let cc = (() => { try { return localStorage.getItem('mv-cc'); } catch (e) { retu
 const showCaptions = v => { for (const t of v.textTracks) t.mode = t.language === cc ? 'showing' : 'disabled'; };
 const caption = (v, film) => {
   $$('track', v).forEach(t => t.remove());
+  v.removeEventListener('loadedmetadata', v.joinCaptions);   // one that an earlier film left waiting
+  clearTimeout(v.joinTimer);
+  v.dataset.ccReady = '';
   const m = (film || '').match(/^(.*film-[a-z-]+)\.mp4(\?v=\w+)?$/);
   if (!m) return;
-  for (const [code, name] of CAPTIONS) {
-    const t = document.createElement('track');
-    t.kind = 'captions'; t.srclang = code; t.label = name; t.src = `${m[1]}.${code}.vtt${m[2] || ''}`;
-    v.append(t);
-  }
-  // the browser picks a track of its own once the film loads (its own language, say); the visitor's choice wins
-  v.dataset.ccReady = '';
-  showCaptions(v);
-  v.addEventListener('loadedmetadata', () => { showCaptions(v); setTimeout(() => { showCaptions(v); v.dataset.ccReady = '1'; }, 50); }, { once: true });
+  // The tracks join only once the film's metadata is in. A <track src> that is there when the source is set goes to the
+  // phone's media framework together with the film (as out-of-band tracks of the asset it opens, and the framework reads the
+  // caption files itself before it reports "ready"). The only things that played on the phones that refused the films were
+  // the same file opened on its own in a tab and clips without captions: neither has a <track>.
+  v.joinCaptions = () => {
+    $$('track', v).forEach(t => t.remove());
+    for (const [code, name] of CAPTIONS) {
+      const t = document.createElement('track');
+      t.kind = 'captions'; t.srclang = code; t.label = name; t.src = `${m[1]}.${code}.vtt${m[2] || ''}`;
+      v.append(t);
+    }
+    // the browser picks a track of its own once the film loads (its own language, say); the visitor's choice wins
+    showCaptions(v);
+    v.joinTimer = setTimeout(() => { showCaptions(v); v.dataset.ccReady = '1'; }, 50);
+  };
+  if (v.readyState > 0) v.joinCaptions(); else v.addEventListener('loadedmetadata', v.joinCaptions, { once: true });
 };
 const ccButtons = () => $$('[data-cc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cc === cc)));
 const chooseCaptions = code => {
@@ -212,55 +222,134 @@ $$('.reel video').forEach(v => caption(v, v.getAttribute('src')));
 /* ---- video theater ---- */
 const theater = $('.theater');
 const screen = $('video', theater);
-/* A phone can fail to start a film. Every failure is written down (code, message, ready and network state) the moment it
-   happens, because starting the film again wipes video.error. What follows each failure:
-     1st  every other video on the page is unloaded (a paused video still holds its decoder on a phone), then the film
-          starts again under a fresh address, from where it stopped;
+/* A phone can fail to start a film: the player says "not supported" before it has read a byte (ready 0, network 3, code 4),
+   although the same file plays when it is opened by itself in a tab. Every failure is written down (code, message, ready
+   and network state) the moment it happens, because starting the film again wipes video.error.
+   The captions join the film only after its metadata is in (see caption() above).
+   On a phone (touch screen) every other video on the page is unloaded before the film starts, and the film starts a
+   moment later: a paused video still holds its decoder, and the phone hands a decoder back only after a short while.
+   What follows each failure:
+     1st  the same again after another pause, from where the film stopped;
      2nd  the button's data-alt film (a more conservative copy of it), if it has one;
-     then the visitor is told, with the file to open by itself and the codes, so a screenshot says what happened. */
+     3rd  the page reads the whole file itself, with one ordinary request, and gives the player that copy (a blob: address
+          in a <source type="video/mp4">), so the player's own network loader, which is what refuses, takes no part; a
+          progress line shows meanwhile;
+     then the visitor is told, with the file to open by itself, the codes, and what the file's server answers to a byte
+     range, so a screenshot says what happened.
+   A link with ?player-debug in it keeps a line on the film after it has started, saying which try worked. */
 const note = document.createElement('p');
-note.className = 'theater-note'; note.hidden = true; theater.append(note);
-let current = '', alt = '', failed = [], playFail = '';
+note.className = 'theater-note'; note.hidden = true; note.setAttribute('role', 'status'); theater.append(note);
+const debug = /[?&]player-debug\b/.test(location.search);
+let current = '', alt = '', failed = [], playFail = '', copyFail = '', probed = '', how = '', stage = 0, blobUrl = '', job = 0, abort = null;
+const phone = matchMedia('(pointer: coarse)').matches, settle = 400;
+const after = fn => phone ? setTimeout(fn, settle) : fn();   // timers keep the tap's right to play for a second (WebKit)
 const fresh = url => `${url}${url.includes('?') ? '&' : '?'}r=${Date.now()}`;
 const unload = () => $$('video').forEach(v => {
   // only videos that hold something: calling load() on a preload="none" one would make it fetch itself in full when its address comes back
   if (v === screen || !v.getAttribute('src') || !v.readyState) return;
-  v.dataset.src = v.getAttribute('src'); v.pause(); v.removeAttribute('src'); v.load();
+  v.dataset.src = v.getAttribute('src'); v.pause(); $$('track', v).forEach(t => t.remove()); v.removeAttribute('src'); v.load();
 });
-const reload = () => $$('video[data-src]').forEach(v => { v.src = v.dataset.src; v.removeAttribute('data-src'); });
-const start = (url, at = 0) => {
-  screen.src = url;
+const reload = () => $$('video[data-src]').forEach(v => { caption(v, v.dataset.src); v.src = v.dataset.src; v.removeAttribute('data-src'); });   // caption(): the tracks join again once the film's metadata is in
+const dropCopy = () => { job++; if (abort) abort.abort(); abort = null; if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = ''; };   // job: a read that was left behind must not start anything
+const start = (url, at = 0, asSource = false) => {
+  $$('source', screen).forEach(x => x.remove());
+  if (asSource) {
+    screen.removeAttribute('src');
+    const x = document.createElement('source');
+    x.type = 'video/mp4'; x.src = url;
+    x.addEventListener('error', () => screen.dispatchEvent(new Event('error')));   // a source that fails says so on itself, not on the video
+    screen.append(x); screen.load();
+  } else screen.src = url;
   if (at) screen.addEventListener('loadedmetadata', () => { screen.currentTime = at; }, { once: true });
   const p = screen.play();
-  if (p) p.catch(e => { if (e.name !== 'AbortError') playFail = `${e.name}: ${e.message}`; });
+  // a copy read in the background starts after the tap that opened the film has expired: the player's own play button takes over then
+  if (p) p.catch(e => { if (e.name !== 'AbortError' && !(asSource && e.name === 'NotAllowedError')) playFail = `${e.name}: ${e.message}`; });
 };
-const again = [
-  at => { unload(); start(fresh(current), at); return true; },
-  at => !!alt && (start(fresh(alt), at), true),
-];
-screen.addEventListener('error', () => {
-  if (!theater.open || !current) return;
-  const e = screen.error, at = screen.currentTime;
-  failed.push(`${failed.length + 1}: code ${e ? e.code : '?'}${e && e.message ? ` "${e.message}"` : ''}, ready ${screen.readyState}, net ${screen.networkState}, at ${at.toFixed(1)}s, ` +
-    `${$$('video').filter(v => v !== screen && v.readyState > 0).length} other videos loaded`);
-  if (again[failed.length - 1]?.(at)) return;
+const copy = async (url, at) => {
+  const mine = ++job;
+  abort = new AbortController();
+  screen.removeAttribute('src'); screen.load();
+  note.hidden = false; note.textContent = `${L('Loading the film…')} 0%`; note.setAttribute('aria-busy', 'true');
+  let shown = '';
+  const progress = text => { if (text !== shown && mine === job) note.textContent = shown = text; };
+  try {
+    const res = await fetch(url, { signal: abort.signal });
+    const type = res.headers.get('content-type') || '';
+    if (!res.ok || !/^video\/|octet-stream/.test(type)) throw new Error(`HTTP ${res.status} ${type}`);   // a log-in page of a hotel Wi-Fi is not a film
+    const total = +res.headers.get('content-length') || 0, parts = [];
+    let got = 0;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (mine !== job) { reader.cancel(); return; }
+        if (done) break;
+        parts.push(value); got += value.length;
+        progress(`${L('Loading the film…')} ${total ? `${Math.floor(got / total * 100)}%` : `${(got / 1048576).toFixed(1)} MB`}`);
+      }
+    } else parts.push(await res.blob());
+    if (mine !== job) return;
+    blobUrl = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+    note.hidden = true; note.removeAttribute('aria-busy');
+    how = 'copy';
+    start(blobUrl, at, true);
+  } catch (e) {
+    if (mine !== job) return;
+    copyFail = `copy: ${e.name}: ${e.message}`;
+    tell();
+  }
+};
+// what the file's server says to the byte range a phone's player asks for first
+const probe = async url => {
+  try {
+    const r = await fetch(url, { headers: { Range: 'bytes=0-1' } }), h = n => r.headers.get(n) || '-';
+    return `server: ${r.status} ${h('content-type')} ${h('content-range')} enc ${h('content-encoding')} etag ${h('etag')}`;
+  } catch (e) { return `server: ${e.name}`; }
+};
+const tell = () => {
+  note.removeAttribute('aria-busy');
   const link = document.createElement('a');
   link.href = current; link.target = '_blank'; link.rel = 'noopener'; link.textContent = L('Open the film file');
   const why = document.createElement('small');
   why.style.cssText = 'display:block;margin-top:.5rem;opacity:.6;font-size:.72rem;line-height:1.4';
-  why.textContent = [...failed, playFail && `play(): ${playFail}`].join(' | ');
+  const lines = () => [...failed, playFail && `play(): ${playFail}`, copyFail, probed, `mp4 ${screen.canPlayType('video/mp4; codecs="avc1.64001f, mp4a.40.2"') || 'no'}`].filter(Boolean).join(' | ');
+  why.textContent = lines();
   note.replaceChildren(`${L('This film could not be loaded.')} `, link, why);
+  note.hidden = false;
+  if (!probed) probe(current).then(r => { probed = r; if (!note.hidden) why.textContent = lines(); });
+};
+screen.addEventListener('error', () => {
+  if (!theater.open || !current) return;
+  const e = screen.error, at = screen.currentTime, ofCopy = !!blobUrl && how === 'copy';
+  failed.push(`${failed.length + 1}${ofCopy ? ' (copy)' : ''}: code ${e ? e.code : 'none'}${e && e.message ? ` "${e.message}"` : ''}, ready ${screen.readyState}, net ${screen.networkState}, at ${at.toFixed(1)}s, ` +
+    `${$$('video').filter(v => v !== screen && v.readyState > 0).length} other videos loaded`);
+  // the copy is a whole download: only worth it for a browser that can play this kind of file at all
+  const stages = [
+    () => { const mine = job; how = 'second try'; unload(); after(() => { if (mine === job && theater.open) start(fresh(current), at); }); },
+    alt && (() => { const mine = job; how = 'other file'; after(() => { if (mine === job && theater.open) start(fresh(alt), at); }); }),
+    screen.canPlayType('video/mp4') && (() => copy(current, at)),
+  ].filter(Boolean);
+  const next = ofCopy ? null : stages[stage++];
+  if (next) next(); else tell();
+});
+if (debug) screen.addEventListener('playing', () => {
+  if (!theater.open || !current || screen.dataset.shown === current + how) return;
+  screen.dataset.shown = current + how;
+  note.textContent = `ok: ${how} · tracks ${screen.textTracks.length}${failed.length ? ` · ${failed.join(' | ')}` : ''}${playFail ? ` · play(): ${playFail}` : ''}`;
   note.hidden = false;
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-film]');
   if (!b) return;
   theater.setAttribute('aria-label', b.dataset.title || L('Video'));
-  current = b.dataset.film; alt = b.dataset.alt || ''; failed = []; playFail = ''; note.hidden = true;
+  dropCopy(); current = b.dataset.film; alt = b.dataset.alt || ''; failed = []; playFail = ''; copyFail = ''; probed = ''; stage = 0; how = 'first try'; screen.dataset.shown = ''; note.hidden = true; note.removeAttribute('aria-busy');
+  if (screen.readyState > 0 || screen.getAttribute('src')) { screen.pause(); $$('source', screen).forEach(x => x.remove()); screen.removeAttribute('src'); screen.load(); }
   caption(screen, current);
   $$('video').forEach(v => v !== screen && v.pause());
   theater.showModal();
-  start(current);                       // only now: the film starts loading in a player that is on screen
+  const mine = job;
+  if (phone) unload();                  // before the film asks the phone for a decoder of its own
+  after(() => { if (mine === job && theater.open) start(current); });   // only now: the film starts loading in a player that is on screen
 });
 // a choice made in the player's own captions menu counts too
 screen.textTracks.addEventListener('change', () => {
@@ -275,6 +364,8 @@ theater.addEventListener('click', e => { if (e.target === theater) shut(); });
 theater.addEventListener('close', () => {
   if (theater.open) return;             // close fires as a task of its own: a film opened since then must not be cut off by it
   screen.pause(); $$('track', screen).forEach(t => t.remove()); screen.removeAttribute('src'); screen.load();
+  $$('source', screen).forEach(x => x.remove());
+  dropCopy(); note.hidden = true;
   reload();
   $$('video[data-loop], .slide.on').forEach(v => { const r = v.getBoundingClientRect(); if (!still && r.bottom > 0 && r.top < innerHeight) play(v); });
 });
