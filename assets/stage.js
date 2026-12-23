@@ -1637,7 +1637,7 @@
     var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
     var playBtn = root.querySelector('.story-play'), bar = root.querySelector('.story-bar b'), badge = root.querySelector('.story-badge');
     var auto = root.hasAttribute('data-auto');
-    var T = 0, S = [], D = 1, update = null, at = 0, step = -1, visible = false, seen = false, playing = !calm(), raf = 0, last = 0, items = [];
+    var T = 0, S = [], D = 1, update = null, at = 0, step = -1, visible = false, seen = false, playing = !calm(), held = false, raf = 0, last = 0, items = [];
     var W = 960, world = null, ui = null, shade2 = null, shots = null;
     var caption = root.querySelector('.story-caption'), fullBtn = root.querySelector('.story-full');
     var video = null, clip = null, track = null, shown = -1;
@@ -1683,7 +1683,7 @@
     }
     function sync() {
       if (!video || !clip) return;
-      var go = playing && visible && T < D - 0.05;
+      var go = playing && visible && !held && T < D - 0.05;
       if (!go) { if (!video.paused) video.pause(); return; }
       if (video.paused) {
         var p = video.play();
@@ -1782,7 +1782,7 @@
     }
     function frame(stamp) {
       raf = 0;
-      if (!visible || !playing) return;
+      if (!visible || !playing || held) return;
       var dt = last ? Math.min(0.1, (stamp - last) / 1000) : 0;
       last = stamp;
       if (clip && T < D - 0.05 && !(video && video.error)) {
@@ -1802,7 +1802,7 @@
     function run() {
       playBtn.textContent = tr(playing ? 'Pause' : 'Play');
       sync();
-      if (visible && playing && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (visible && playing && !held && !raf) { last = 0; raf = requestAnimationFrame(frame); }
     }
     playBtn.addEventListener('click', function () { playing = !playing; if (playing && clip && T < D - 0.05 && Math.abs(video.currentTime - T) > 0.2) seekVideo(T); run(); });
     function full(on) {
@@ -1855,6 +1855,7 @@
     root.stage = {
       open: function (name) { for (var k = 0; k < infos.length; k++) if (infos[k].getAttribute('data-scene') === name) { auto = false; load(k); run(); return true; } return false; },
       seek: function (t) { playing = false; seen = true; fetchClip(); jump(t); run(); },
+      hold: function (on) { held = on; run(); },          /* something lies above the page for a while (site.js) */
       names: infos.map(function (x) { return x.getAttribute('data-scene'); }),
       total: function () { return D; },
       steps: function () { return S.slice(); },

@@ -2,7 +2,16 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // still: the visitor's system asks for less motion, or they pressed Pause (kept for the next pages, see below)
 let still = matchMedia('(prefers-reduced-motion: reduce)').matches || (() => { try { return localStorage.getItem('mv-still') === '1'; } catch (e) { return false; } })();
-const play = v => { const p = v.play(); if (p) p.catch(() => {}); };
+// held: the films that go on as soon as the robot demo, which lies above the page, has gone (assets/private-demo.js)
+let held = null;
+const play = v => { if (held) { held.add(v); return; } const p = v.play(); if (p) p.catch(() => {}); };
+const rest = v => { if (held) held.delete(v); v.pause(); };
+window.MV.hold = on => {
+  const were = held;
+  held = on ? new Set($$('video').filter(v => !v.paused)) : null;
+  if (on) held.forEach(v => v.pause()); else if (were) were.forEach(play);
+  $$('[data-stories]').forEach(s => s.stage && s.stage.hold(on));
+};
 const L = s => (window.MV_TEXT || {})[s] || s;          // assets/i18n/<lang>.js; English needs none
 /* the other language opens at the same place on the same page */
 $$('.langs a').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href').split('#')[0] + location.hash; }));
@@ -38,7 +47,7 @@ $$('.reveal, .panel').forEach(el => seen.observe(el));
 /* ---- background films play only while on screen ---- */
 const loops = new IntersectionObserver(entries => entries.forEach(e => {
   const v = e.target;
-  if (e.isIntersecting && !still) play(v); else v.pause();
+  if (e.isIntersecting && !still) play(v); else rest(v);
 }), { threshold: 0.05 });
 $$('video[data-loop]').forEach(v => loops.observe(v));
 
@@ -60,8 +69,9 @@ showMotion();
 /* ---- the site assessment form ticks the line the visitor came from (contact.html?interest=wolvy#send) ---- */
 const askForm = $('#send');
 if (askForm) {
-  const want = new URLSearchParams(location.search).get('interest');
-  if (want) $$('input[type=checkbox]', askForm).forEach(c => { if (c.value === want) c.checked = true; });
+  const want = new URLSearchParams(location.search).get('interest'), demo = want === 'robot-demo', wish = $('textarea', askForm);      // robot-demo: from its door
+  if (want) $$('input[type=checkbox]', askForm).forEach(c => { if (c.value === (demo ? 'honey-badger' : want)) c.checked = true; });
+  if (demo && !wish.value) wish.value = `${$('[data-say=demo]', askForm).textContent}\n`;
 }
 
 let heroSync = () => {};
@@ -425,7 +435,7 @@ $$('form.ask').forEach(form => {
 /* A browser may refuse or stop these films (opened in a background tab, low-power mode, app switching).
    Try again when the page comes back into view, and once on the visitor's first touch or click. */
 const wake = () => {
-  if (document.hidden || still || $('dialog[open]')) return;
+  if (document.hidden || still || held || $('dialog[open]')) return;
   $$('video[data-loop]').forEach(v => { const r = v.getBoundingClientRect(); if (v.paused && r.height && r.bottom > 0 && r.top < innerHeight) play(v); });
   heroSync();
 };
