@@ -74,7 +74,7 @@
   const SIGN = 12, PATIENCE = 30;                                              // seconds: for the demo's first sign, and from the whole file until it runs
   const PASS = 550;                                                            // ms in which the light runs along the line once; the demo goes on with it
   const exit = out.lastElementChild, EXIT = exit.textContent;                  // the word on the way out: the page's own, or that of the language chosen in the demo
-  let busy = false, file = null, fresh = false, key = null, frame = null, from = null, spot = 0, light = null, waits = 0, open = false, leaving = null, wide = null, turn = 0;
+  let busy = 0, file = null, fresh = false, key = null, frame = null, from = null, spot = 0, light = null, waits = 0, open = false, leaving = null, wide = null, turn = 0;
 
   const is = name => mode.classList.contains(name);
   /** How the door stands now; what the names mean is said in style.css. */
@@ -151,11 +151,10 @@
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const typed = field.value;
-    if (busy || (is('opens') && !typed)) return;                               // the key that pressed the button may still be down
+    if (leaving || (busy && busy === turn) || (is('opens') && !typed)) return;  // on the way out; one try at a time; the key that pressed the button may still be down
     const wrong = what => { refuse(what); field.setAttribute('aria-invalid', 'true'); field.focus(); field.select(); };
     if (!normal(typed)) return wrong('empty');
-    busy = true;
-    const own = ++turn;
+    const own = busy = ++turn;                                                 // a try that was given up does not keep the next one waiting
     near();
     const coming = file;
     be('checks'); pace(1); show('load');
@@ -168,7 +167,7 @@
       if (found) { key = found; field.value = ''; reveal(false); start(false); return; }
       be(); pace(SLOW); wrong('wrong');
       if (!calm()) line.animate([{ opacity: 1 }, { opacity: 0.08, offset: 0.18 }, { opacity: 0.7, offset: 0.42 }, { opacity: 0.15, offset: 0.58 }, { opacity: 1 }], 520);
-    } catch (e) { if (own === turn) trouble(e); } finally { busy = false; }
+    } catch (e) { if (own === turn) trouble(e); } finally { if (busy === own) busy = 0; }
   });
   again.addEventListener('click', () => start(false));
   eye.addEventListener('mousedown', e => e.preventDefault());                  // the field keeps the focus, and a phone its keyboard
@@ -203,6 +202,7 @@
 
   /** The right password is known: the door closes to its line, and the demo goes on with it. `short`: not for the first time. */
   async function start(short) {
+    if (leaving) return;
     const own = ++turn;
     if (page) enter();
     near();
@@ -289,10 +289,10 @@
     if (Math.abs(below() - spot) > 1 || below() < -20 || below() > innerHeight - 20) from.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   };
 
-  /** Opens the door above the page; `button` is where the visitor comes back to. */
-  async function above(button) {
+  /** Opens the door above the page; `button` is where the visitor comes back to; `wanted`: asked again when the way out before it has ended. */
+  async function above(button, wanted = () => true) {
     if (leaving) await leaving;
-    if (open) return;
+    if (open || !wanted()) return;
     open = true; from = button; spot = below();
     window.MV.hold(true);                                                      // the films, see site.js
     root.style.setProperty('--bar-gone', `${innerWidth - root.clientWidth}px`); root.classList.add('demo-open');
@@ -332,8 +332,8 @@
   mode.addEventListener('keydown', e => { if (frame) tell({ demo: 'skip' }); else if (e.key === 'Escape' && !page) leave(); });
   // Back leads out, Forward in again. On the door's own page an address of the demo without the demo (it was loaded anew) leads back to the door.
   addEventListener('popstate', () => {
-    const wanted = inDemo() || (!page && location.hash === '#demo');
-    if (page) { if (!wanted && (frame || is('going'))) leave(); if (wanted && !frame) history.back(); } else if (wanted !== open) { if (wanted) above(from || buttons[0]); else leave(); }
+    const asks = () => inDemo() || (!page && location.hash === '#demo'), wanted = asks();
+    if (page) { if (!wanted && (frame || is('going'))) leave(); if (wanted && !frame) history.back(); } else if (wanted !== open) { if (wanted) above(from || buttons[0], asks); else leave(); }
   });
   addEventListener('pageshow', () => { if (page && inDemo() && !frame) history.back(); if (frame) frame.focus(); });
   addEventListener('pagehide', () => { field.value = ''; reveal(false); });     // a page that is kept for the Back button keeps nothing typed
