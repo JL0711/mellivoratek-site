@@ -38,6 +38,7 @@
 /* keep the launcher clear of the home hero controls */
 @media (min-width:901px){body.home .hero-foot{margin-right:200px}:lang(es) body.home .hero-foot{margin-right:236px}}
 @media (max-width:900px){body.home .hero-tools{padding-right:52px}}
+@media (max-width:640px){body.home .tabs{grid-template-columns:repeat(3,auto);margin-right:52px}}   /* columns as wide as their names, so that these fit beside it */
 @media (max-width:359px){body.home .hero-tools{gap:.35rem}body.home .hero-tools button{padding-left:.5rem;padding-right:.5rem;font-size:.68rem}}
 
 /* the open phone menu takes the whole screen: keep the launcher out of its way */
@@ -49,3 +50,6 @@ body:has(.bar.open) .as-launch{display:none}
 /* the client's review, 2026-12-13: the chat button stays at hand but no longer pulses for attention next to the main action */
 .as-launch{background:rgba(12,10,9,.92);color:var(--text);border:1px solid var(--amber)}.as-launch:hover{background:#1c140b}
 .as-launch i{background:var(--amber);animation:none}.as-launch::after{display:none}.as-launch svg{color:var(--amber)}
+
+/* on paper the chat button is of no use */
+@media print{.as-launch,.as-panel{display:none}}

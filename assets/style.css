@@ -7,7 +7,7 @@
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 :root{--bg:#060608;--deep:#0d0b0a;--raise:#141110;--amber:#F28D0C;--amber-hi:var(--amber);--text:#FBF3E5;--dim:#aaa49b;--line:rgba(251,243,229,.12);
 --display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--label:var(--display);
---gut:clamp(1.25rem,5vw,4rem);--bar:104px;--ease:cubic-bezier(.2,.7,.2,1)}
+--gut:clamp(1.25rem,5vw,4rem);--bar:max(104px,5.9rem);--ease:cubic-bezier(.2,.7,.2,1)}   /* --bar: the height of the header, which grows with the letters of a visitor who has set large ones */
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{background:var(--bg);color:var(--text);font:400 17px/1.7 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -28,7 +28,7 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 .actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.8rem}
 
 /* ---------- header and mega menu ---------- */
-.bar{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:var(--bar);padding:.7rem var(--gut);background:linear-gradient(rgba(6,6,8,.82),rgba(6,6,8,0));border-bottom:1px solid transparent;transition:background .35s,min-height .35s var(--ease),border-color .35s}
+.bar{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:var(--bar);padding:.7rem var(--gut);background:linear-gradient(rgba(6,6,8,.9),rgba(6,6,8,.72) 75%,rgba(6,6,8,0)) no-repeat;border-bottom:1px solid transparent;transition:background .35s,min-height .35s var(--ease),border-color .35s}   /* dark down to the row of the menu: it stands on the running films. Repeated, its dark beginning would show once more under the clear border, as a black line */
 .bar.solid,.bar.open,.bar:has(.item.open){background:rgba(6,6,8,.95);backdrop-filter:blur(14px);border-color:var(--line)}
 .bar.solid{min-height:76px}.bar.solid .util{display:none}
 .progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,var(--amber),var(--amber-hi));transform-origin:left;transform:scaleX(0)}
@@ -77,29 +77,30 @@ h2{font-size:clamp(1.8rem,3.6vw,3rem);margin-bottom:1rem}
 @keyframes scan{to{transform:translateY(100vh)}}
 
 /* ---------- home: full-screen hero ---------- */
-.hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;padding-top:calc(var(--bar) + 1.6rem);overflow:hidden;background:#000}
+.hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;padding-top:calc(var(--bar) + clamp(.9rem,5.6vh - 1.5rem,1.6rem));overflow:hidden;background:#000}
 .slides,.slide,.shade{position:absolute;inset:0;width:100%;height:100%}
 .slide{object-fit:cover;opacity:0;transform:scale(1.14);transition:opacity 1.1s ease,transform 1.4s var(--ease)}
 .slide.on{opacity:1;transform:scale(1.02);transition:opacity 1.1s ease,transform 16s linear}
-.hero .shade{background:linear-gradient(90deg,rgba(6,6,8,.9) 0%,rgba(6,6,8,.62) 34%,rgba(6,6,8,.08) 68%),linear-gradient(0deg,rgba(6,6,8,.95) 0%,rgba(6,6,8,.3) 26%,transparent 45%)}
-.hero .hud{top:var(--bar);bottom:150px}
-.hero-text{position:relative;margin:0 var(--gut) clamp(1.5rem,10svh,6.25rem);z-index:2}
+.hero .shade{background:linear-gradient(90deg,rgba(6,6,8,.9) 0%,rgba(6,6,8,.62) max(34%,30rem),rgba(6,6,8,.08) max(68%,61rem)),linear-gradient(0deg,rgba(6,6,8,.95) 0%,rgba(6,6,8,.38) 28%,transparent 48%)}
+.hero .hud{top:var(--bar);bottom:150px;z-index:3}
+.hero-text{position:relative;margin:0 var(--gut) clamp(1.5rem,10.5vh - 3.1rem,4rem);z-index:2}
 .hero-text h1{display:flex;align-items:center;gap:.7rem;color:var(--amber);text-shadow:0 0 14px rgba(6,6,8,.9),0 1px 3px rgba(6,6,8,.85);font:500 clamp(1rem,1.5vw,1.4rem) var(--label);letter-spacing:.28em;text-transform:uppercase;margin-bottom:1.1rem}
 @media (max-width:700px){.hero-text h1{font-size:clamp(1.05rem,5.3vw,1.35rem);letter-spacing:.2em;text-wrap:balance;align-items:flex-start}.hero-text h1 .led{margin-top:calc(.625em - 4.5px)}:lang(es) .hero-text h1{letter-spacing:.12em}}
 @media (min-width:701px) and (max-width:1023px){.hero-text h1{font-size:1.3rem}}
 .led{width:9px;height:9px;background:var(--amber);box-shadow:0 0 14px 2px rgba(242,141,12,.8);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
-.chapters{display:grid}.chapter{grid-area:1/1;align-self:end;max-width:46rem;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
+/* the three chapters share their rows (name, slogan, text, buttons), so nothing jumps when one follows the other */
+.chapters{display:grid;grid-template-rows:repeat(4,auto)}.chapter{grid-area:1/1/-1;display:grid;grid-template-rows:subgrid;align-items:start;max-width:52rem;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
 .chapter.on{visibility:visible;opacity:1;transition:opacity .4s .15s}
-.chapter .ltitle{text-shadow:0 4px 40px rgba(0,0,0,.5)}.chapter .lname{font-size:clamp(2.3rem,5.6vw,5rem);line-height:1}.chapter .ltype{font-size:clamp(1.25rem,2.5vw,2.05rem);line-height:1.2}.chapter .lslogan{font-size:clamp(1.25rem,2.5vw,2.05rem);margin:.55rem 0 1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
-.chapter .blurb{max-width:34rem;color:#e6ded1}
+.chapter .ltitle{text-shadow:0 4px 40px rgba(0,0,0,.5)}.chapter .lname{font-size:clamp(2.3rem,5.6vw,5rem);line-height:1}.chapter .ltype{font-size:clamp(1.25rem,min(2.5vw,4vh),2.05rem);line-height:1.2}.chapter .lslogan{font-size:clamp(1.25rem,min(2.5vw,4vh),2.05rem);margin:.55rem 0 1rem;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.chapter .blurb{max-width:44rem;color:#e6ded1;text-wrap:pretty}:lang(zh) .chapter .blurb{text-wrap:balance}.chapter .actions{margin-top:clamp(1.1rem,6vh - 1.6rem,1.8rem)}
 .chapter .lname,.chapter .lslogan,.chapter .blurb,.chapter .actions{transform:translateY(20px);opacity:0;transition:transform .7s var(--ease),opacity .6s}
 .chapter.on .lname{transform:none;opacity:1;transition-delay:.1s}.chapter.on .lslogan{transform:none;opacity:1;transition-delay:.3s}.chapter.on .blurb{transform:none;opacity:1;transition-delay:.45s}.chapter.on .actions{transform:none;opacity:1;transition-delay:.6s}
-.hero-foot{position:relative;margin:0 var(--gut) 26px;z-index:2;display:flex;gap:2rem;align-items:flex-end;justify-content:space-between}
+.hero-foot{position:relative;margin:0 var(--gut) clamp(14px,5.6vh - 24px,26px);z-index:2;display:flex;gap:2rem;align-items:flex-end;justify-content:space-between}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,15rem));gap:1.4rem;flex:1}
-.tab{position:relative;background:none;border:0;border-top:2px solid rgba(251,243,229,.2);text-align:left;padding:.8rem 0 0;display:grid;grid-template-columns:2.2rem 1fr;color:var(--dim);transition:color .3s}
+.tab{position:relative;align-content:start;background:none;border:0;border-top:2px solid rgba(251,243,229,.2);text-align:left;padding:.8rem 0 0;display:grid;grid-template-columns:2.2rem 1fr;color:var(--dim);transition:color .3s}
 .tab i{position:absolute;left:0;top:-2px;height:2px;width:100%;background:var(--amber);transform-origin:left;transform:scaleX(0)}
-.tab b{grid-row:span 2;font:500 .75rem var(--label);color:var(--amber);padding-top:.15rem}.tab span{font:600 1rem var(--display);line-height:1.3}.tab small{font-size:.75rem;line-height:1.4}
+.tab b{grid-row:span 2;font:500 .75rem var(--label);color:var(--amber);padding-top:.15rem}.tab span{font:600 1rem var(--display);line-height:1.3}.tab small{font-size:.75rem;line-height:1.4;text-wrap:balance}
 .tab.on,.tab:hover{color:var(--text)}
 .hero-tools{display:flex;gap:.6rem;align-items:center}
 .hold,.film-btn{background:rgba(6,6,8,.55);border:1px solid var(--line);padding:.55rem .95rem;font-size:.76rem;display:flex;align-items:center;gap:.55rem;white-space:nowrap;transition:border-color .25s}
@@ -258,15 +259,15 @@ footer span{display:block;padding:.15rem 0}footer .logo .mark{height:57px}footer
  .reel{height:auto}.reel video{aspect-ratio:16/9;height:auto}.reel-tools{position:static;transform:none;flex-direction:row;justify-content:flex-end;opacity:1;padding:.5rem var(--gut)}
  .hero-foot{flex-direction:column;align-items:stretch;gap:.9rem;margin-bottom:14px}.tabs{gap:.7rem}.tab{grid-template-columns:1fr}.tab b{display:none}.tab span{font-size:.82rem}.tab small{display:none}
  .hero-tools{justify-content:space-between}.hero-text{margin-bottom:2.2rem}.hero .hud{display:none}
- .chapter .blurb{font-size:.92rem;line-height:1.55}.chapter .actions{margin-top:1.1rem}.chapter .btn{padding:.65rem .9rem;font-size:.68rem}
- .hero .shade{background:linear-gradient(0deg,rgba(6,6,8,.97) 0%,rgba(6,6,8,.8) 40%,rgba(6,6,8,.15) 75%)}
+ .chapter .blurb{font-size:.92rem;line-height:1.55}.chapter .actions{margin-top:1.1rem}.hero .btn{padding:.65rem .9rem;font-size:.68rem}
+ .hero .shade{background:linear-gradient(0deg,rgba(6,6,8,.97) 0%,rgba(6,6,8,.8) 40%,rgba(6,6,8,.77) 100%)}
 }
 @media (max-width:640px){
  .approach ol{grid-template-columns:1fr;gap:1.6rem;text-align:left;max-width:18rem}.approach ol::before,.approach ol::after{left:7px;right:auto;top:8px;bottom:8px;width:2px;height:auto}
  .approach ol::after{transform-origin:top;transform:scaleY(var(--p))}.approach li{padding:0 0 0 2.4rem}.approach li::before{left:8px;top:6px}
  .custom,.feat-grid{grid-template-columns:1fr}.diagram svg{display:none}.diagram-list{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.diagram-list li{border:1px solid var(--amber);padding:.7rem .4rem;font:500 .85rem var(--display)}footer{grid-template-columns:1fr 1fr}footer>.brand{grid-column:1/-1}.float{width:44%;right:-2%}
 }
-@media (prefers-reduced-motion:reduce){
+@media print,(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .js .reveal,.js .head .w i,.js .chapter .w i,.js .panel .feats li,.js .product .feats li,.js .chips li{opacity:1;transform:none}
  .js .statement .w i{opacity:1}.js .block .pic>*{clip-path:none;transform:none}.pulse,.core .ring{display:none}.js .industries path{stroke-dashoffset:0}.hud em{display:none}
@@ -343,7 +344,26 @@ h1,h2,h3,.statement p{text-wrap:balance}
 .reach li .more{display:flex;margin-top:.9rem}
 
 /* ---------- the client's review, 2026-12-13: first screen, one main action, Solutions menu ---------- */
-.hero-text .offer{max-width:42rem;margin:-.4rem 0 1.3rem;color:#f1eadf;font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.5}
+/* what the company does, in its own words: headline, thin line, text, four points (offer() in build.py). The name of a line below it stays
+   the largest on the screen. A soft dark field as wide as the text keeps it readable over the lightest
+   frames of the films: the shadow of a box that stands off the screen, so that the field has no edge anywhere */
+.offer{position:relative;width:fit-content;margin-bottom:clamp(1.5rem,14.4vh - 4.6rem,5rem)}
+.offer::before{content:"";position:absolute;z-index:-1;inset:0 200vw 0 -200vw;box-shadow:200vw 0 13rem 8rem rgba(6,6,8,.7)}
+.offer :is(h2,p){max-width:52rem}:lang(es) .offer :is(h2,p){max-width:58rem}
+.offer h2{display:flex;flex-wrap:wrap;column-gap:.3em;margin:0;font-weight:500;font-size:clamp(1.15rem,1.9vw,1.7rem);line-height:1.25;letter-spacing:0}:lang(zh) .offer h2{column-gap:0}
+.offer h2::after{content:"";flex:none;width:100%;height:1px;margin:.8rem 0 .75rem;background:linear-gradient(90deg,var(--amber),rgba(251,243,229,.3) 30%,rgba(251,243,229,0))}
+.offer p{color:#e6ded1;font-size:clamp(.94rem,1.15vw,1.08rem);line-height:1.55;text-wrap:pretty}:lang(zh) .offer p{text-wrap:balance}
+.offer ul{display:flex;gap:clamp(1rem,2.2vw,1.8rem);margin-top:1.1rem}.offer li{display:flex;align-items:center;gap:.6rem;font:500 .98rem/1.25 var(--display)}
+.offer li svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--amber);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.offer>.btn{display:none}   /* only on phones (below), where the buttons of the three lines are out of sight until one scrolls */
+@media (max-width:900px){.offer::before{display:none}.offer li{gap:.5rem;font-size:.92rem}.offer li svg{width:24px;height:24px}:lang(es) .offer ul{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.7rem 1.6rem}}
+@media (max-width:760px){.offer ul,:lang(es) .offer ul{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.7rem 1rem}}
+/* an upright tablet has room above the text: the film keeps its light there, and the dark field, which goes with the text, reaches up to "Built to Empower" */
+@media screen and (min-width:701px) and (max-width:900px) and (min-height:900px){.hero .shade{background:linear-gradient(0deg,rgba(6,6,8,.97) 0%,rgba(6,6,8,.8) 40%,rgba(6,6,8,.15) 90%)}.offer::before{display:block;top:-3rem}}
+@media (max-width:700px){.offer>.btn{display:inline-flex;max-width:calc(100% - 46px);margin-top:.95rem}.chapter .btn.solid{display:none}}   /* never as wide as to lie under the chat button */
+@media (max-width:379px){.offer li{gap:.45rem;font-size:.86rem}.offer ul,:lang(es) .offer ul{column-gap:.7rem}:lang(es) .offer>.btn{letter-spacing:.03em}}
+@media (max-width:359px){.offer h2{font-size:1rem}.offer p{font-size:.9rem}.offer ul,:lang(es) .offer ul{grid-template-columns:5fr 4fr;row-gap:.6rem}.offer>.btn{padding-inline:.6rem}:lang(es) .offer>.btn svg{display:none}}
+@media (min-width:901px) and (min-height:900px){.hero .offer p{font-size:1.0625rem;max-width:44rem}}   /* the size and width of the lines' own text; a lower window has no room for its fourth line */
 .util a.cta{display:inline-block}
 /* the three lines side by side, right after the first screen */
 .compare{padding:5.5rem var(--gut) 5rem;border-top:1px solid var(--line)}
@@ -375,23 +395,36 @@ h1,h2,h3,.statement p{text-wrap:balance}
 @media (max-width:700px){.compare{padding:4rem var(--gut)}.compare .line{display:flex}.compare .pic{aspect-ratio:16/9;height:auto;border:0;border-bottom:1px solid var(--line);margin-bottom:1rem}.compare .line>*:not(.pic){margin-inline:1.1rem}.compare .num{margin-top:0}}
 /* the visitor paused moving content (Pause on the first screen or on the capability line) */
 .still .hud em,.still .pulse,.still .core .ring{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.track{width:auto;flex-wrap:wrap;padding:0 var(--gut)}.track ul[aria-hidden]{display:none}.track ul{flex-wrap:wrap;row-gap:.5rem}.marquee .motion{display:none}}
+@media print,(prefers-reduced-motion:reduce){.track{width:auto;flex-wrap:wrap;padding:0 var(--gut)}.track ul[aria-hidden]{display:none}.track ul{flex-wrap:wrap;row-gap:.5rem}.marquee .motion{display:none}}
 .util a[href^="tel:"]{white-space:nowrap}@media (max-width:1260px){.util{gap:1rem}.util a.cta{text-align:center}}
 
 /* captions (the client's review, 2026-12-13): white on a dark panel like the films' lower-thirds, large enough on a
    phone and not huge on a big screen */
 video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-weight:500;font-size:clamp(15px,3.2vmin + 3px,30px);line-height:1.35}
 .reel video::cue{font-size:clamp(13px,2.2vmin + 3px,24px)}
-.theater .cc{position:absolute;top:14px;left:18px;display:flex;align-items:center;gap:.25rem;padding:.25rem;background:rgba(6,6,8,.65);border:1px solid var(--line);font-size:.8rem}
-.theater .cc span{padding:0 .5rem 0 .4rem;color:var(--muted);font-family:var(--label);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase}
-.theater .cc button{min-width:44px;min-height:36px;padding:0 .55rem;border:1px solid transparent;background:transparent;color:var(--text);font:inherit;cursor:pointer}
-.theater .cc button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
-.theater .cc button:hover{color:var(--amber)}
+/* the bar in the player: the film's language (the one it speaks is marked as in the header's switch), captions on or off. It is as wide as
+   the window: a click beside the film closes it, but one that just misses a button of the bar must not */
+.theater-bar{container-type:inline-size;position:absolute;inset:0 0 auto;display:flex;gap:.5rem;padding:14px 18px;font:500 .84rem var(--body)}
+.theater-bar>*{display:flex;align-items:center;background:rgba(6,6,8,.82);border:1px solid var(--line)}
+.theater-bar>div{padding:3px}.theater-bar [hidden]{display:none}
+.theater-bar>div>span{padding:0 .7rem 0 .6rem;color:var(--dim);font:500 .72rem var(--label);letter-spacing:.12em;text-transform:uppercase}:lang(zh) .theater-bar>div>span{letter-spacing:.05em;font-size:.82rem}
+.theater-bar button{min-width:44px;min-height:36px;color:var(--text);transition:color .2s,border-color .2s}.theater-bar button:hover{color:var(--amber)}
+.theater-bar [data-speak]{border:0;background:none}.theater-bar [data-speak][aria-pressed=true]{background:var(--amber);color:#120d06;font-weight:600}
+.theater-bar [data-captions]{justify-content:center;gap:.5rem;padding:0 .8rem}.theater-bar svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.theater-bar [data-captions][aria-pressed=true]{border-color:var(--amber);color:var(--amber)}.theater-bar [data-captions][aria-pressed=false]:not(:hover){color:var(--dim)}.theater-bar [aria-pressed=true] .slash{display:none}
+@media (pointer:coarse),(max-width:700px){.theater-bar>div{padding:0}.theater-bar button{min-height:44px}}
+@media (max-width:700px){.theater-bar>div>span{display:none}}
+@media (max-width:359px){.theater-bar [data-captions]{padding:0}.theater-bar [data-captions] span{display:none}}
+/* the same width for people who have set larger letters: here a rem is as large as the letters really are */
+@container (max-width:20.2rem){.theater-bar [data-captions]{padding:0}.theater-bar [data-captions] span{display:none}}
+/* the bar and the close button have a row of their own above the film: in its upper corners Safari has its buttons for full screen and
+   sound, and the films carry a label there. A phone held sideways gets a lower row; an upright one (below) has room above the picture anyway */
+.theater[open]{display:grid;grid-template-rows:72px minmax(0,1fr)}.theater video{grid-row:2}
+@media (max-height:480px){.theater[open]{grid-template-rows:58px minmax(0,1fr)}.theater-bar{padding-block:6px}.theater-close{top:7px}}
 @media (max-width:700px) and (orientation:portrait){
  /* the picture at the top of the player, the captions in the band under it, clear of the lower-thirds */
  .theater[open]{display:flex;flex-direction:column;justify-content:center}
  .theater video{height:auto;aspect-ratio:16/12;object-position:50% 0}
- .theater .cc span{display:none}
 }
 
 /* the business title standard (the second review, items 03, 04, 5.3): the line's name, its kind of solutions and its
@@ -422,7 +455,7 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 /* the first screen keeps "Built to Empower" and the line under it clear of the header on laptop screens (the title is
    sized by the screen's height too; Spanish kinds of solutions are longer) */
 @media (min-width:701px){.chapter .lname{font-size:clamp(2.3rem,min(5.6vw,8svh),5rem)}:lang(es) .chapter{max-width:56rem}}
-@media (min-width:701px) and (max-height:800px){.chapter .lname{font-size:clamp(2.1rem,min(5.6vw,6.5svh),5rem)}.chapter .lslogan{margin:.3rem 0 .6rem}.hero-text h1{margin-bottom:.8rem}.hero-text{margin-bottom:clamp(1.5rem,6.5svh,6.25rem)}}
+@media (min-width:701px) and (max-height:800px){.chapter .lname{font-size:clamp(2.1rem,min(5.6vw,6.5svh),5rem)}.chapter .lslogan{margin:.3rem 0 .6rem}.hero-text h1{margin-bottom:.7rem}.offer h2::after{margin:.6rem 0 .55rem}.offer ul{margin-top:.9rem}}
 /* passive or proactive (2026-12-14): Home section, the tables on the line pages, Solutions and AI, the Company pull quote.
    Static: the only motion is the existing .reveal, which is already off for reduced motion. */
 .contrast,.vs{padding:3.25rem var(--gut);border-top:1px solid var(--line)}
@@ -475,6 +508,7 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 
 /* final review: Chinese headline keeps each sentence whole, and no one-character last lines in the new blocks */
 :lang(zh) .contrast>h2>span,:lang(zh) .vs>h2>span{display:inline-block}
+:lang(zh) :is(.compare,.split)>h2{word-break:keep-all;overflow-wrap:anywhere}   /* a line ends after a comma or a space, not inside a word (方案, 防护) */
 .vs td,.moments p,.vs-lines span{text-wrap:pretty}
 /* 2026-12-17: tab labels on wide screens follow the bigger type (the first screen's line tabs) */
 @media (min-width:1151px){.tab span{font-size:1.05rem}.tab small{font-size:.8rem}}
@@ -540,3 +574,11 @@ video::cue{background:rgba(8,8,10,.84);color:#f6f3ec;font-family:"Inter","Helvet
 @media (max-height:420px){.gate h1{font-size:1.25rem;margin-bottom:.45rem}.gate label{margin-bottom:.25rem}.gate .said{line-height:1.35;min-height:1.35em;font-size:.92rem}.gate .invite{margin-top:.35rem;font-size:.88rem;line-height:1.35}}
 @media (max-height:320px){.gate .tongue:lang(es){display:none}}
 .still .mode,.still .mode *{transition:none!important;animation:none!important}.still .beam b{display:none}
+
+/* on paper, and as a PDF for somebody else: the dark design of the screen, but the header on the first page only and not over the text of every page, no
+   skip link and no Pause, no soft shadows (the Mac's viewer draws them as boxes), cards in one piece, headings with what they head. What comes in on
+   the way down is there: the rule for less motion above holds here, too. The chat button goes in assistant.css, which comes later */
+@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}*,*::before,*::after{text-shadow:none!important;box-shadow:none!important}
+ .bar{position:absolute}.skip,.hero-tools{display:none}:is(.glow,.kicker,h2,h3){break-inside:avoid}:is(.kicker,h2,h3){break-after:avoid}}
+/* high contrast: the system replaces the amber that marks what is chosen, so the choice wears the system's own colors for that */
+@media (forced-colors:active){.theater-bar [data-speak][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;outline-color:CanvasText}.tab.on span{text-decoration:underline}}

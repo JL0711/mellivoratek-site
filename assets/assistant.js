@@ -135,7 +135,13 @@
       'We provide day-to-day IT support alongside the infrastructure we build.', '基础设施之外，我们也提供日常 IT 支持。', 'Además de la infraestructura que construimos, damos soporte de TI en el día a día.'),
     topic(/\bai\b|custom(?!er)|develop|integrat|二次开发|定制|对接|集成|人工智能|\bia\b|desarrollo|a la medida|personaliza|integraci[oó]n|integrar|inteligencia artificial/i, null, 'ai-solutions.html',
       'We combine AI analysis, security robots, AI vision and systems integration, and develop around the way your site works.', '我们把 AI 分析、安防机器人、AI 视觉和系统集成结合起来，按您的现场做二次开发。', 'Combinamos análisis con IA, robots de seguridad, visión artificial e integración de sistemas, y desarrollamos según la forma en que trabaja su sitio.'),
+    // what the company does: the company's own words from the first screen of Home. Last, so that every question about one subject is answered first
+    topic(/what (exactly )?do(es)? (you|mellivora( tek)?|(your|the|this) company)( do| offer)?[\s?.!]*$|what( is| are|[’']s) (you|mellivora( tek)?|(your|the|this) company)( about)?[\s?.!]*$|who (are you|is mellivora( tek)?)[\s?.!]*$|about (you|mellivora|(your|the|this) company)\b|what (services|solutions|products)\b|(你们|贵司|贵公司|公司|mellivora)[^。，？！]{0,8}(做什么|做啥|干什么|干嘛|干啥|什么公司|是谁)|介绍[^。，？！]{0,6}(公司|你们|贵司|自己|mellivora)|(什么|哪些)(服务|业务|产品|解决方案)|业务(是什么|有哪些|范围)|qu[eé] (hacen?|ofrecen?)( ustedes| mellivora( tek)?| (la|su|esta) empresa)?[\s?.!]*$|qu[eé] es (mellivora|(la|su|esta) empresa)|qui[eé]n(es)? (son|es)( ustedes| mellivora( tek)?)?[\s?.!]*$|a qu[eé] se dedican?|(sobre|acerca de) (ustedes|mellivora|(la|su|esta) empresa)\b|qu[eé] (servicios|soluciones|productos)\b/i, null, 'solutions.html',
+      'Mellivora Tek integrates smart security, smart operations, and enterprise IT infrastructure into one powerful platform. Combining advanced AI, computer vision, robotics, and automation with proven industry expertise, we empower businesses to operate safer, smarter, and more efficiently.', 'Mellivora Tek 将智能安防、智能运营与企业级 IT 基础设施整合为一个强大的平台。我们把先进的 AI、计算机视觉、机器人和自动化技术与成熟的行业经验相结合，助力企业更安全、更智能、更高效地运营。', 'Mellivora Tek integra seguridad inteligente, operaciones inteligentes e infraestructura de TI empresarial en una sola y potente plataforma. Combinamos IA avanzada, visión artificial, robótica y automatización con experiencia comprobada en el sector para que las empresas operen con más seguridad, inteligencia y eficiencia.'),
   ];
+  // the first screen promises lower costs: how, says the sentence about Wolvy. Who wants "the cost" lower means the price. A test compares both answers with the page
+  const SAVING = topic(/\b((?!lower[- ]cost\b)lower(s|ing)?|reduc(e|es|ing|tion)|cut(s|ting(?![- ]edge))?|sav(e|es|ings?))\b(?![^.,;?!]{0,20}\bthe cost\b)[^.,;?!]{0,20}\b(costs?|expenses|money)\b|\bcosts?[- ](sav|reduc|cut)|(降低|减少|节省|节约|压缩|控制)[^。，？！]{0,6}(成本|开支|开销)|(节省|节约)[^。，？！]{0,6}费用|成本[^。，？！]{0,6}(降|省|控|更低)|省(点|些|不少)?钱|降本|\b(menores|reduc|reduzc|ahorr|disminu|recort|abarat|baj(ar|an|amos|ando|en)\b)[a-záéíóú]*(?![^.,;?!]{0,20}\bel cost[oe]\b)[^.,;?!]{0,20}\b(cost[oe]s?|gastos|dinero)\b|\bcost[oe]s (m[aá]s bajos|menores|reducidos)/i, 'operations', 'wolvy.html',
+    'Combining automation, process optimization and systems integration to reduce costs and improve efficiency across warehouses, factories and offices.', '结合自动化、流程优化与系统集成，帮助仓库、工厂和办公室降低成本、提升效率。', 'Automatización, mejora de procesos e integración de sistemas para reducir costos y ganar eficiencia en almacenes, fábricas y oficinas.');
   const T = {
     hello: L('Hi, I’m the Mellivora assistant. Ask me about our solutions, or let me put together a quote request for your site.', '您好，我是 Mellivora 的助手。可以问我方案内容，也可以让我帮您整理一份询价单。', 'Hola, soy el asistente de Mellivora. Pregúnteme por nuestras soluciones o permítame preparar una solicitud de cotización para sus instalaciones.'),
     askLines: L('Which areas do you need? Pick one or more, then tap Done.', '需要哪几块？可多选，选完点“好了”。', '¿Qué áreas necesita? Elija una o varias y toque Listo.'),
@@ -317,15 +323,17 @@
     }
     const text = input.text.trim();
     s.lang = heard(text, s.lang);
-    if (CONTACT_RE.test(text) && !PRICE_RE.test(text)) { s.misses = 0; return contactCard(s); }
-    if (PRICE_RE.test(text)) { read(s, text); s.misses = 0; return begin(s); }
+    // "lower costs" is not a question about a price, but the rest of the sentence may be one
+    const saving = SAVING.re.test(text), price = PRICE_RE.test(saving ? text.replace(SAVING.re, '') : text);
+    if (CONTACT_RE.test(text) && !price) { s.misses = 0; return contactCard(s); }
+    if (price) { read(s, text); s.misses = 0; return begin(s); }
     if (s.step) {  // answering a question in words
       const bare = text.match(new RegExp(`^\\s*(\\d{1,4}|${ZH_NUMERAL})\\s*(?:个|台|道|名|位)?\\s*$`));
       if (bare && ['cameras', 'doors', 'gates', 'users'].includes(s.step)) { s.qty[s.step] = numeral(bare[1]); s.asked[s.step] = true; s.misses = 0; return question(s); }
       const got = read(s, text);
       if (got.length || SKIP_RE.test(text)) { s.asked[s.step] = true; s.misses = 0; return question(s); }
     }
-    const topic = TOPICS.find(t => t.re.test(text));
+    const topic = saving ? SAVING : TOPICS.find(t => t.re.test(text));
     if (topic) { s.misses = 0; return topicCard(s, topic); }
     if (/^(hi|hello|hey|hola|buen[oa]s)\b/i.test(text) || /^(你好|您好|在吗)/.test(text)) return { text: T.hello[s.lang], chips: starters(s) };
     if (/industr|行业|客户|sectores|clientes/i.test(text)) return { text: Object.values(INDUSTRY).map(v => v.label[s.lang]).join(s.lang === 'zh' ? '、' : ', '), chips: starters(s) };

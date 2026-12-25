@@ -94,9 +94,16 @@ if (hero) {
   tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
   heroSync = sync;
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(hero);
-  let x0 = null;
-  hero.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
-  hero.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 60) show(at + (d < 0 ? 1 : -1)); x0 = null; }, { passive: true });
+  // a swipe changes the chapter; a thumb that scrolls and drifts to the side does not, nor do two
+  // fingers that enlarge the page or one that moves about on the enlarged page
+  let x0 = null, y0 = 0;
+  hero.addEventListener('touchstart', e => { x0 = e.touches.length > 1 || window.visualViewport?.scale > 1.1 ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  hero.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) show(at + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, { passive: true });
   const tick = () => { const v = slides[at]; if (v.duration) bars[at].style.transform = `scaleX(${v.currentTime / v.duration})`; requestAnimationFrame(tick); };
   chapters[0].classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => { show(0); tick(); }));
 }
@@ -189,16 +196,32 @@ $$('canvas.mesh').forEach(canvas => {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; go(); }).observe(canvas);
 });
 
+/* ---- the films and their languages. build.py lists every film of the page in the languages it was made in (window.MV.films):
+   { en: { src, said }, zh: ..., es: ... }; said: when its sentences begin and end, [from, to, from, to, ...] in seconds. ---- */
+const films = window.MV.films || [], here = window.MV.lang;
+const version = src => {
+  for (const film of films) for (const code in film) if (film[code].src === src) return { film, code };
+  return { film: { [here]: { src, said: [] } }, code: here };
+};
+const kept = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+const keep = (key, value) => { try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch (e) {} };
+const theater = $('.theater'), screen = $('video', theater);
+
 /* ---- captions: every film has them in English, Chinese and Spanish (film-<name>.<lang>.vtt beside it, made by
-   tools/film_captions.py). The page's language comes first; a visitor's choice, or "off", is kept for every film. ---- */
+   tools/film_captions.py). They are shown in the language that is spoken in the film. A visitor who turns them off has them off in
+   every film; in the film that is open the browser's own captions menu can say otherwise, for this film only. ---- */
 const CAPTIONS = [['en', 'English'], ['zh', '中文'], ['es', 'Español']];
-let cc = (() => { try { return localStorage.getItem('mv-cc'); } catch (e) { return null; } })() || document.documentElement.lang.slice(0, 2);
-const showCaptions = v => { for (const t of v.textTracks) t.mode = t.language === cc ? 'showing' : 'disabled'; };
+let captions = kept('mv-cc') !== 'off', captionsHere = captions;       // an older version of the site kept a language there: that is not "off"
+const showCaptions = v => {
+  const on = v === screen ? captionsHere : captions;
+  for (const t of v.textTracks) t.mode = on && t.language === v.dataset.spoken ? 'showing' : 'disabled';
+};
 const caption = (v, film) => {
   $$('track', v).forEach(t => t.remove());
   v.removeEventListener('loadedmetadata', v.joinCaptions);   // one that an earlier film left waiting
   clearTimeout(v.joinTimer);
   v.dataset.ccReady = '';
+  v.dataset.spoken = version(film).code;
   const m = (film || '').match(/^(.*film-[a-z-]+)\.mp4(\?v=\w+)?$/);
   if (!m) return;
   // The tracks join only once the film's metadata is in. A <track src> that is there when the source is set goes to the
@@ -212,26 +235,23 @@ const caption = (v, film) => {
       t.kind = 'captions'; t.srclang = code; t.label = name; t.src = `${m[1]}.${code}.vtt${m[2] || ''}`;
       v.append(t);
     }
-    // the browser picks a track of its own once the film loads (its own language, say); the visitor's choice wins
+    // the browser picks a track of its own once the film loads (its own language, say); what we show wins
     showCaptions(v);
     v.joinTimer = setTimeout(() => { showCaptions(v); v.dataset.ccReady = '1'; }, 50);
   };
   if (v.readyState > 0) v.joinCaptions(); else v.addEventListener('loadedmetadata', v.joinCaptions, { once: true });
 };
-const ccButtons = () => $$('[data-cc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cc === cc)));
-const chooseCaptions = code => {
-  cc = code; try { localStorage.setItem('mv-cc', code); } catch (e) {}
+const captionsButton = () => $$('[data-captions]').forEach(b => b.setAttribute('aria-pressed', String(captionsHere)));
+$$('[data-captions]').forEach(b => b.addEventListener('click', () => {
+  captions = captionsHere = !captionsHere;
+  keep('mv-cc', captions ? '' : 'off');
   $$('video').forEach(v => v.textTracks.length && showCaptions(v));
-  ccButtons();
-};
-$$('[data-cc]').forEach(b => b.addEventListener('click', () => chooseCaptions(b.dataset.cc)));
-ccButtons();
+  captionsButton();
+}));
 // the muted films that run on the pages carry them too, so they can be followed without sound
 $$('.reel video').forEach(v => caption(v, v.getAttribute('src')));
 
 /* ---- video theater ---- */
-const theater = $('.theater');
-const screen = $('video', theater);
 /* A phone can fail to start a film: the player says "not supported" before it has read a byte (ready 0, network 3, code 4),
    although the same file plays when it is opened by itself in a tab. Every failure is written down (code, message, ready
    and network state) the moment it happens, because starting the film again wipes video.error.
@@ -246,10 +266,13 @@ const screen = $('video', theater);
           progress line shows meanwhile;
      then the visitor is told, with the file to open by itself, the codes, and what the file's server answers to a byte
      range, so a screenshot says what happened.
+   A film in another language is another file: it goes the same way in the same player, from the first try on.
    A link with ?player-debug in it keeps a line on the film after it has started, saying which try worked. */
 const note = document.createElement('p');
 note.className = 'theater-note'; note.hidden = true; note.setAttribute('role', 'status'); theater.append(note);
 const debug = /[?&]player-debug\b/.test(location.search);
+let film = {}, spoken = '', wanted = kept(`mv-film-${here}`);      // wanted: the language chosen before, on a page in this language
+let asked = {}, from = null, going = false;                        // from: where the film was, until the next file is there; going: it plays (or is to)
 let current = '', alt = '', failed = [], playFail = '', copyFail = '', probed = '', how = '', stage = 0, blobUrl = '', job = 0, abort = null;
 const phone = matchMedia('(pointer: coarse)').matches, settle = 400;
 const after = fn => phone ? setTimeout(fn, settle) : fn();   // timers keep the tap's right to play for a second (WebKit)
@@ -261,21 +284,52 @@ const unload = () => $$('video').forEach(v => {
 });
 const reload = () => $$('video[data-src]').forEach(v => { caption(v, v.dataset.src); v.src = v.dataset.src; v.removeAttribute('data-src'); });   // caption(): the tracks join again once the film's metadata is in
 const dropCopy = () => { job++; if (abort) abort.abort(); abort = null; if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = ''; };   // job: a read that was left behind must not start anything
-const start = (url, at = 0, asSource = false) => {
+const later = url => { const mine = job; after(() => { if (mine === job && theater.open) start(url); }); };
+const empty = () => { screen.pause(); $$('track, source', screen).forEach(x => x.remove()); screen.removeAttribute('src'); screen.load(); };
+// what the film does and where, before its file is given up; while there is no film yet, what was to happen still counts
+const hold = () => {
+  if (!screen.readyState) return;
+  going = !screen.paused || screen.ended;
+  from = from || { said: film[spoken].said, at: screen.ended ? 0 : screen.currentTime, whole: screen.duration };
+  screen.defaultPlaybackRate = screen.playbackRate;          // every file begins with the default one
+};
+/* Where the next file goes on. The same film goes on where it was. In another language a film that plays begins the sentence it was in
+   once more: whoever asks for another language wants to understand it, and nobody hears half a word (a sentence is 10 s long at most).
+   Between two sentences, and when the film is paused, it is the same moment: the same share of the pause or of the sentence, so the same
+   picture. Without the times of the sentences it is the same share of the whole length. NaN: the length has to be known first. */
+const place = () => {
+  if (!from || !from.at) return 0;
+  const said = film[spoken].said, known = said.length === from.said.length;
+  if (said === from.said) return from.at;
+  const a = [0, ...(known ? from.said : []), from.whole], b = [0, ...(known ? said : []), screen.duration];
+  let i = a.length - 2;
+  while (a[i] > from.at) i--;
+  if (going && i % 2) return b[i];
+  return b[i] + (b[i + 1] - b[i]) * (from.at - a[i]) / (a[i + 1] - a[i]);
+};
+const start = (url, asSource = false) => {
   $$('source', screen).forEach(x => x.remove());
+  screen.preload = going ? 'none' : 'auto';                  // a film that stays paused has to show its picture without play()
   if (asSource) {
     screen.removeAttribute('src');
     const x = document.createElement('source');
     x.type = 'video/mp4'; x.src = url;
-    x.addEventListener('error', () => screen.dispatchEvent(new Event('error')));   // a source that fails says so on itself, not on the video
+    x.addEventListener('error', () => { if (x.isConnected) screen.dispatchEvent(new Event('error')); });   // a source that fails says so on itself, not on the video
     screen.append(x); screen.load();
   } else screen.src = url;
-  if (at) screen.addEventListener('loadedmetadata', () => { screen.currentTime = at; }, { once: true });
+  const at = place();
+  if (at) screen.currentTime = at;                           // it opens there, instead of showing its first picture before
+  if (!going) return;
   const p = screen.play();
   // a copy read in the background starts after the tap that opened the film has expired: the player's own play button takes over then
   if (p) p.catch(e => { if (e.name !== 'AbortError' && !(asSource && e.name === 'NotAllowedError')) playFail = `${e.name}: ${e.message}`; });
 };
-const copy = async (url, at) => {
+screen.addEventListener('loadedmetadata', () => {
+  const at = place();
+  from = null;
+  if (Math.abs(screen.currentTime - at) > .1) screen.currentTime = at;     // it did not open there: the length was needed, or this browser cannot
+});
+const copy = async url => {
   const mine = ++job;
   abort = new AbortController();
   screen.removeAttribute('src'); screen.load();
@@ -302,7 +356,7 @@ const copy = async (url, at) => {
     blobUrl = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
     note.hidden = true; note.removeAttribute('aria-busy');
     how = 'copy';
-    start(blobUrl, at, true);
+    start(blobUrl, true);
   } catch (e) {
     if (mine !== job) return;
     copyFail = `copy: ${e.name}: ${e.message}`;
@@ -326,18 +380,21 @@ const tell = () => {
   why.textContent = lines();
   note.replaceChildren(`${L('This film could not be loaded.')} `, link, why);
   note.hidden = false;
-  if (!probed) probe(current).then(r => { probed = r; if (!note.hidden) why.textContent = lines(); });
+  const url = current;
+  if (!probed) probe(url).then(r => { if (url !== current) return; probed = r; if (!note.hidden) why.textContent = lines(); });
 };
+// On its way down, because Chrome pauses a film that fails before it tells the listeners on the film; a caption file that fails passes here too.
+screen.addEventListener('error', e => { if (e.target === screen && theater.open && current) hold(); }, true);
 screen.addEventListener('error', () => {
   if (!theater.open || !current) return;
-  const e = screen.error, at = screen.currentTime, ofCopy = !!blobUrl && how === 'copy';
-  failed.push(`${failed.length + 1}${ofCopy ? ' (copy)' : ''}: code ${e ? e.code : 'none'}${e && e.message ? ` "${e.message}"` : ''}, ready ${screen.readyState}, net ${screen.networkState}, at ${at.toFixed(1)}s, ` +
+  const e = screen.error, ofCopy = !!blobUrl && how === 'copy';
+  failed.push(`${failed.length + 1}${ofCopy ? ' (copy)' : ''}: code ${e ? e.code : 'none'}${e && e.message ? ` "${e.message}"` : ''}, ready ${screen.readyState}, net ${screen.networkState}, at ${screen.currentTime.toFixed(1)}s, ` +
     `${$$('video').filter(v => v !== screen && v.readyState > 0).length} other videos loaded`);
   // the copy is a whole download: only worth it for a browser that can play this kind of file at all
   const stages = [
-    () => { const mine = job; how = 'second try'; unload(); after(() => { if (mine === job && theater.open) start(fresh(current), at); }); },
-    alt && (() => { const mine = job; how = 'other file'; after(() => { if (mine === job && theater.open) start(fresh(alt), at); }); }),
-    screen.canPlayType('video/mp4') && (() => copy(current, at)),
+    () => { how = 'second try'; unload(); later(fresh(current)); },
+    alt && (() => { how = 'other file'; later(fresh(alt)); }),
+    screen.canPlayType('video/mp4') && (() => copy(current)),
   ].filter(Boolean);
   const next = ofCopy ? null : stages[stage++];
   if (next) next(); else tell();
@@ -345,37 +402,60 @@ screen.addEventListener('error', () => {
 if (debug) screen.addEventListener('playing', () => {
   if (!theater.open || !current || screen.dataset.shown === current + how) return;
   screen.dataset.shown = current + how;
-  note.textContent = `ok: ${how} · tracks ${screen.textTracks.length}${failed.length ? ` · ${failed.join(' | ')}` : ''}${playFail ? ` · play(): ${playFail}` : ''}`;
+  note.textContent = `ok: ${how} · ${spoken} · tracks ${screen.textTracks.length}${failed.length ? ` · ${failed.join(' | ')}` : ''}${playFail ? ` · play(): ${playFail}` : ''}`;
   note.hidden = false;
 });
+// the film in the language that is set, from the first try on: when it is opened, and when the visitor chooses another language
+const begin = () => {
+  dropCopy(); current = film[spoken].src; alt = asked.film === current && asked.alt || ''; failed = []; playFail = ''; copyFail = ''; probed = ''; stage = 0; how = 'first try'; screen.dataset.shown = ''; note.hidden = true; note.removeAttribute('aria-busy');
+  if (screen.networkState) empty();
+  caption(screen, current);
+  $$('[data-speak]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.speak === spoken));
+    b.hidden = !film[b.dataset.speak]; b.parentElement.hidden = Object.keys(film).length < 2;   // only what there is to choose
+  });
+  captionsButton();
+  $$('video').forEach(v => v !== screen && v.pause());
+  if (!theater.open) theater.showModal();
+  if (phone) unload();                  // before the film asks the phone for a decoder of its own
+  later(current);                       // only now: the film starts loading in a player that is on screen
+};
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-film]');
   if (!b) return;
   theater.setAttribute('aria-label', b.dataset.title || L('Video'));
-  dropCopy(); current = b.dataset.film; alt = b.dataset.alt || ''; failed = []; playFail = ''; copyFail = ''; probed = ''; stage = 0; how = 'first try'; screen.dataset.shown = ''; note.hidden = true; note.removeAttribute('aria-busy');
-  if (screen.readyState > 0 || screen.getAttribute('src')) { screen.pause(); $$('source', screen).forEach(x => x.remove()); screen.removeAttribute('src'); screen.load(); }
-  caption(screen, current);
-  $$('video').forEach(v => v !== screen && v.pause());
-  theater.showModal();
-  const mine = job;
-  if (phone) unload();                  // before the film asks the phone for a decoder of its own
-  after(() => { if (mine === job && theater.open) start(current); });   // only now: the film starts loading in a player that is on screen
+  asked = b.dataset;
+  const own = version(asked.film);
+  film = own.film; spoken = film[wanted] ? wanted : own.code;
+  from = null; going = true; captionsHere = captions; screen.defaultPlaybackRate = 1;
+  begin();
 });
-// a choice made in the player's own captions menu counts too
+$$('[data-speak]').forEach(b => b.addEventListener('click', () => {
+  wanted = b.dataset.speak; keep(`mv-film-${here}`, wanted);
+  if (wanted === spoken) return;
+  if (!screen.error) hold();             // where a film has failed is known already
+  spoken = wanted;
+  begin();
+}));
+// Back and Forward can show a page as it was left: what the visitor chose on another page since then counts here, too
+addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  wanted = kept(`mv-film-${here}`) || wanted; captions = captionsHere = kept('mv-cc') !== 'off';
+  $$('video').forEach(v => v.textTracks.length && showCaptions(v));
+  captionsButton();
+});
+// a choice made in the player's own captions menu is about this film: the switch shows it, and it is not kept
 screen.textTracks.addEventListener('change', () => {
   if (!screen.textTracks.length || !theater.open || screen.dataset.ccReady !== '1') return;
-  const on = [...screen.textTracks].find(t => t.mode === 'showing');
-  const code = on ? on.language : 'off';
-  if (code !== cc) chooseCaptions(code);
+  captionsHere = [...screen.textTracks].some(t => t.mode === 'showing');
+  captionsButton();
 });
 const shut = () => theater.close();
 $('.theater-close').addEventListener('click', shut);
 theater.addEventListener('click', e => { if (e.target === theater) shut(); });
 theater.addEventListener('close', () => {
   if (theater.open) return;             // close fires as a task of its own: a film opened since then must not be cut off by it
-  screen.pause(); $$('track', screen).forEach(t => t.remove()); screen.removeAttribute('src'); screen.load();
-  $$('source', screen).forEach(x => x.remove());
-  dropCopy(); note.hidden = true;
+  empty(); dropCopy(); note.hidden = true;
   reload();
   $$('video[data-loop], .slide.on').forEach(v => { const r = v.getBoundingClientRect(); if (!still && r.bottom > 0 && r.top < innerHeight) play(v); });
 });
